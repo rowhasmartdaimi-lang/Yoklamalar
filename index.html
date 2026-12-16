@@ -6,13 +6,16 @@
   <meta id="metaThemeColor" name="theme-color" content="#0F2942" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Talebe Yoklama Online Sistemi</title>
-  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <title>Rowha Shahjalal — Talebe Yoklama Sistemi</title>
+  <link rel="icon" href="favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
   <link rel="manifest" href="manifest.json" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=ty5" />
+  <link rel="stylesheet" href="style.css?v=ty6" />
 </head>
 <body data-theme="istanbul" data-pattern="sade">
 
@@ -121,29 +124,40 @@
       <section id="tabHome" class="tab-panel">
         <div class="home-bento-shell">
 
-          <!-- A) Prestijli Kurumsal Kimlik & Logo Kartı -->
+          <!-- A) Camsı Kurumsal Kimlik & Logo Hero Kartı (v2.2) -->
           <div id="homeIdentityCard" class="bento-card home-identity-card">
             <div id="homeIdentityBg" class="identity-bg-photo" aria-hidden="true"></div>
             <div id="homeIdentityOverlay" class="identity-bg-overlay" aria-hidden="true"></div>
             <div class="identity-content">
-              <div id="homeLogoBox" class="home-logo-medallion" aria-hidden="true"></div>
+              <div class="hero-logo-halo">
+                <div id="homeLogoBox" class="home-logo-medallion" aria-hidden="true"></div>
+              </div>
               <h1 id="homeSchoolTitle" class="home-school-title">MEDRESE TALEBE YOKLAMA SİSTEMİ</h1>
-              <div id="homeDateSlogan" class="home-date-slogan">İlim • Ahlak • İstikamet</div>
-              <div class="home-live-pill">
-                <span class="live-dot"></span>
-                <span id="homeLiveStatusText">Çevrimiçi • Canlı Senkronizasyon</span>
+              <div id="homeSloganLine" class="home-slogan-line">İlim • Ahlak • İstikamet</div>
+              <div class="hero-glass-pills">
+                <span id="homeDatePill" class="hero-glass-pill">—</span>
+                <span class="hero-glass-pill is-live">
+                  <span class="live-dot"></span>
+                  <span id="homeLiveStatusText">Çevrimiçi • Canlı</span>
+                </span>
               </div>
             </div>
           </div>
 
-          <!-- B) Dinamik Akıllı Vakit Akışı Kartı (Smart Action Widget) -->
+          <!-- B) Dinamik Akıllı Vakit Akışı Kartı (v2.2 İnteraktif Kapsüller) -->
           <div class="section-mini-label">GÜNLÜK VAKİT AKIŞI</div>
           <div class="bento-card smart-action-card">
             <div class="smart-action-top">
               <div class="smart-ring-box">
-                <svg viewBox="0 0 76 76" class="smart-ring-svg">
-                  <circle cx="38" cy="38" r="31" class="smart-ring-track"></circle>
-                  <circle cx="38" cy="38" r="31" id="homeRingArc" class="smart-ring-fill" stroke-dasharray="194.78" stroke-dashoffset="194.78"></circle>
+                <svg viewBox="0 0 80 80" class="smart-ring-svg">
+                  <defs>
+                    <linearGradient id="homeRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="#D9A847"/>
+                      <stop offset="100%" stop-color="#0F2942"/>
+                    </linearGradient>
+                  </defs>
+                  <circle cx="40" cy="40" r="32" class="smart-ring-track"></circle>
+                  <circle cx="40" cy="40" r="32" id="homeRingArc" class="smart-ring-fill" stroke="url(#homeRingGrad)" stroke-dasharray="201.06" stroke-dashoffset="201.06"></circle>
                 </svg>
                 <div class="smart-ring-center">
                   <strong id="homeRingFraction">0/5</strong>
@@ -156,17 +170,17 @@
                   <h2 id="homeNextVakitTitle" class="smart-vakit-title">Sabah Vakti Yoklaması</h2>
                   <span id="homeNextVakitBadge" class="gold-soft-badge">Sıradaki Vakit</span>
                 </div>
-                <div id="homeTimelineRail" class="home-timeline-rail" role="group" aria-label="Günlük Vakitler"></div>
+                <div id="homeTimelineRail" class="vakit-pills-rail" role="group" aria-label="Günlük Vakitler"></div>
               </div>
             </div>
 
-            <button type="button" id="homeStartAttendanceBtn" class="btn-hero-cta">
-              <span class="cta-main-line">
+            <div class="smart-cta-footer">
+              <button type="button" id="homeStartAttendanceBtn" class="btn-hero-cta-v22">
                 <span id="homeStartCtaTitle">Yoklamayı Başlat</span>
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
-              </span>
-              <span id="homeStartCtaSub" class="cta-sub-line">Sorumlu hoca seçilerek başlanır</span>
-            </button>
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+              </button>
+              <div id="homeStartCtaSub" class="cta-hoca-caption">Hoca seçilerek başlanır</div>
+            </div>
           </div>
 
                     <!-- B2) Kritik Takip Uyarısı (Yalnızca Peş Peşe Devamsızlık Varsa Görünür) -->
@@ -192,33 +206,40 @@
       <section id="tabYoklama" class="tab-panel hidden">
         <div class="workspace-narrow">
 
-          <!-- Ultra-İnce Üst Kontrol Şeridi (← Geri | ◀ 16 Ara, Çar ▶ | Hoca) -->
-          <div class="att-slim-header">
-            <button type="button" id="attendanceBackBtn" class="slim-back-btn" title="Geri Dön">
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
-              <span>Geri</span>
-            </button>
+          <!-- Bütünleşik Camsı Üst Başlık Şeridi (Ana Sayfa Hero İle Uyumlu) -->
+          <div id="attHeroStrip" class="panel-hero-strip att-hero-strip">
+            <div id="attHeroBg" class="panel-hero-bg" aria-hidden="true"></div>
+            <div id="attHeroOverlay" class="panel-hero-overlay" aria-hidden="true"></div>
+            <div class="panel-hero-inner att-hero-grid">
+              <button type="button" id="attendanceBackBtn" class="hero-glass-btn" title="Geri Dön">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+                <span>Geri</span>
+              </button>
 
-            <div class="slim-date-capsule">
-              <button type="button" id="prevDayBtn" class="cap-arrow" title="Önceki Gün" aria-label="Önceki Gün">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
-              </button>
-              <button type="button" id="toggleWeekDrawerBtn" class="cap-date-btn" title="7 Günlük Takvimi Aç/Kapat">
-                <span id="slimDateLabel">16 Ara, Çar</span>
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
-              </button>
-              <button type="button" id="nextDayBtn" class="cap-arrow" title="Sonraki Gün" aria-label="Sonraki Gün">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+              <div class="att-hero-center">
+                <div id="attHeroTypeName" class="att-hero-title">Namaz Yoklaması</div>
+                <div class="hero-date-capsule">
+                  <button type="button" id="prevDayBtn" class="hcap-arrow" title="Önceki Gün" aria-label="Önceki Gün">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+                  </button>
+                  <button type="button" id="toggleWeekDrawerBtn" class="hcap-date-btn" title="7 Günlük Takvimi Aç/Kapat">
+                    <span id="slimDateLabel">16 Ara, Çar</span>
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                  </button>
+                  <button type="button" id="nextDayBtn" class="hcap-arrow" title="Sonraki Gün" aria-label="Sonraki Gün">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+                  </button>
+                </div>
+              </div>
+
+              <button type="button" id="activeHocaChipBtn" class="hero-hoca-pill" title="Yoklamayı Alan Hocayı Değiştir">
+                <span id="activeHocaInitials" class="chip-avatar">H</span>
+                <span class="chip-hoca-text">
+                  <strong id="activeHocaName">Hoca Seç</strong>
+                  <small id="activeHocaActionLbl">Değiştir</small>
+                </span>
               </button>
             </div>
-
-            <button type="button" id="activeHocaChipBtn" class="slim-hoca-chip" title="Yoklamayı Alan Hocayı Değiştir">
-              <span id="activeHocaInitials" class="chip-avatar">H</span>
-              <span class="chip-hoca-text">
-                <strong id="activeHocaName">Hoca Seç</strong>
-                <small id="activeHocaActionLbl">Değiştir</small>
-              </span>
-            </button>
           </div>
 
           <!-- Açılır / Kapanır 7 Günlük Hafta Şeridi + Tarih Seçici -->
@@ -329,44 +350,54 @@
       <!-- ==================== PANEL 2: EXECUTIVE RAPORLAR DASHBOARD ==================== -->
       <section id="tabRaporlar" class="tab-panel hidden">
 
-        <!-- Tek Satır Kontrol & Excel İndir Şeridi -->
-        <div class="bento-card report-bar-card">
-          <div class="report-bar-top">
-            <div class="period-segmented" role="tablist">
-              <button type="button" class="pseg-btn active" data-period="haftalik">Haftalık</button>
-              <button type="button" class="pseg-btn" data-period="aylik">Aylık</button>
-              <button type="button" class="pseg-btn" data-period="yillik">Yıllık</button>
-            </div>
-
-            <div class="report-filters-inline">
-              <select id="repTypeSelect" aria-label="Yoklama Türü"></select>
-              <div class="period-nav-inline">
-                <button type="button" id="repPrevPeriodBtn" class="mini-sq-btn" title="Önceki Dönem">◀</button>
-                <input type="date" id="repWeekDateInput" aria-label="Hafta Seç" />
-                <input type="month" id="repMonthInput" class="hidden" aria-label="Ay Seç" />
-                <select id="repYearSelect" class="hidden" aria-label="Yıl Seç"></select>
-                <button type="button" id="repNextPeriodBtn" class="mini-sq-btn" title="Sonraki Dönem">▶</button>
+        <!-- Bütünleşik Camsı Raporlar Üst Şeridi (v2.2) -->
+        <div id="repHeroStrip" class="panel-hero-strip rep-hero-strip">
+          <div id="repHeroBg" class="panel-hero-bg" aria-hidden="true"></div>
+          <div id="repHeroOverlay" class="panel-hero-overlay" aria-hidden="true"></div>
+          <div class="panel-hero-inner rep-hero-flex">
+            <div class="rep-hero-brand">
+              <div id="repHeroLogoBox" class="rep-hero-logo" aria-hidden="true"></div>
+              <div>
+                <div class="rep-hero-title">Raporlar &amp; Analiz</div>
+                <div id="repPeriodSummaryLine" class="rep-hero-sub">—</div>
               </div>
-              <select id="repNeviSelect" aria-label="Nevi"></select>
-              <select id="repGrupSelect" aria-label="Grup"></select>
             </div>
 
-            <div class="report-export-btns">
-              <button type="button" id="exportPdfBtn" class="btn-pdf-pano" title="Mading / Duyuru Panosu İçin A4 PDF Tasarımı">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
-                <span>Pano PDF İndir</span>
-              </button>
-              <button type="button" id="exportExcelBtn" class="btn-excel-premium">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                <span>Excel (.xlsx)</span>
-              </button>
+            <div class="rep-hero-controls">
+              <div class="period-segmented glass-seg" role="tablist">
+                <button type="button" class="pseg-btn active" data-period="haftalik">Haftalık</button>
+                <button type="button" class="pseg-btn" data-period="aylik">Aylık</button>
+                <button type="button" class="pseg-btn" data-period="yillik">Yıllık</button>
+              </div>
+              <div class="report-export-btns">
+                <button type="button" id="exportPdfBtn" class="btn-hero-pdf" title="Mading / Duyuru Panosu İçin A4 PDF">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+                  <span>Pano PDF</span>
+                </button>
+                <button type="button" id="exportExcelBtn" class="btn-excel-premium">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                  <span>Excel (.xlsx)</span>
+                </button>
+              </div>
             </div>
           </div>
+        </div>
 
-          <div class="report-sub-strip">
-            <span id="repPeriodSummaryLine" class="rep-period-caption">—</span>
-            <div id="repMissingTodayStrip" class="rep-missing-pills hidden"></div>
+        <!-- Temiz Filtre & Bugün Eksik Şeridi -->
+        <div class="bento-card report-filter-strip">
+          <div class="report-filters-inline">
+            <select id="repTypeSelect" aria-label="Yoklama Türü"></select>
+            <div class="period-nav-inline">
+              <button type="button" id="repPrevPeriodBtn" class="mini-sq-btn" title="Önceki Dönem">◀</button>
+              <input type="date" id="repWeekDateInput" aria-label="Hafta Seç" />
+              <input type="month" id="repMonthInput" class="hidden" aria-label="Ay Seç" />
+              <select id="repYearSelect" class="hidden" aria-label="Yıl Seç"></select>
+              <button type="button" id="repNextPeriodBtn" class="mini-sq-btn" title="Sonraki Dönem">▶</button>
+            </div>
+            <select id="repNeviSelect" aria-label="Nevi"></select>
+            <select id="repGrupSelect" aria-label="Grup"></select>
           </div>
+          <div id="repMissingTodayStrip" class="rep-missing-pills hidden"></div>
         </div>
 
         <!-- Kritik Takip Şeridi (Peş Peşe Yok + Veli WhatsApp) -->
@@ -381,36 +412,45 @@
           <div id="repCriticalList" class="crit-list"></div>
         </div>
 
-        <!-- 4 Executive Bento KPI Kartı -->
+        <!-- 4 Executive Bento KPI Kartı (Yumuşak Pastel Gradyanlı) -->
         <div class="kpi-bento-grid">
-          <div class="bento-card kpi-box kpi-ring-card">
+          <div class="bento-card kpi-box kpi-ring-card kpi-grad-ivory">
             <div class="kpi-ring-wrap">
               <svg viewBox="0 0 68 68" class="kpi-ring-svg">
+                <defs>
+                  <linearGradient id="kpiRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#D9A847"/>
+                    <stop offset="100%" stop-color="#0F2942"/>
+                  </linearGradient>
+                </defs>
                 <circle cx="34" cy="34" r="28" class="kpi-ring-bg"></circle>
-                <circle cx="34" cy="34" r="28" id="kpiRingArc" class="kpi-ring-fill" stroke-dasharray="175.93" stroke-dashoffset="175.93"></circle>
+                <circle cx="34" cy="34" r="28" id="kpiRingArc" class="kpi-ring-fill" stroke="url(#kpiRingGrad)" stroke-dasharray="175.93" stroke-dashoffset="175.93"></circle>
               </svg>
               <span id="kpiRateShort" class="kpi-ring-mini">%0</span>
             </div>
             <div>
               <div id="kpiRateVal" class="kpi-big-val">%0,0</div>
-              <div class="kpi-lbl">Katılım Oranı</div>
+              <div class="kpi-lbl">Genel Katılım Oranı</div>
               <div id="kpiTrendDelta" class="kpi-delta">Veri bekleniyor</div>
             </div>
           </div>
 
-          <div class="bento-card kpi-box">
+          <div class="bento-card kpi-box kpi-grad-sand">
+            <span class="kpi-ico-badge is-v"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
             <div id="kpiVarVal" class="kpi-big-val">0</div>
             <div class="kpi-lbl">Toplam Var</div>
             <div id="kpiVarSub" class="kpi-foot-note">0 kayıtlı oturum</div>
           </div>
 
-          <div class="bento-card kpi-box">
+          <div class="bento-card kpi-box kpi-grad-rose">
+            <span class="kpi-ico-badge is-y"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></span>
             <div id="kpiYokVal" class="kpi-big-val text-danger">0</div>
             <div class="kpi-lbl">Toplam Yok</div>
             <div id="kpiYokPct" class="kpi-foot-note">Devamsızlık Oranı: %0,0</div>
           </div>
 
-          <div class="bento-card kpi-box">
+          <div class="bento-card kpi-box kpi-grad-slate">
+            <span class="kpi-ico-badge is-s"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></span>
             <div id="kpiIzinHastaVal" class="kpi-big-val">0</div>
             <div class="kpi-lbl">İzinli / Hasta</div>
             <div id="kpiIzinHastaSub" class="kpi-foot-note">0 İzinli • 0 Hasta</div>
@@ -684,12 +724,21 @@
                       </div>
                     </div>
 
-                    <div class="form-field">
-                      <div class="slider-head">
-                        <label for="brandBgDimInput">Arka Plan Karartma Oranı</label>
-                        <strong id="brandBgDimVal">%38</strong>
+                    <div class="form-row-2">
+                      <div class="form-field">
+                        <div class="slider-head">
+                          <label for="brandBgDimInput">Arka Plan Karartma</label>
+                          <strong id="brandBgDimVal">%42</strong>
+                        </div>
+                        <input type="range" id="brandBgDimInput" min="0" max="85" value="42" class="modern-slider" />
                       </div>
-                      <input type="range" id="brandBgDimInput" min="0" max="85" value="38" class="modern-slider" />
+                      <div class="form-field">
+                        <div class="slider-head">
+                          <label for="brandBgBlurInput">Arka Plan Bulanıklık (Blur)</label>
+                          <strong id="brandBgBlurVal">3px</strong>
+                        </div>
+                        <input type="range" id="brandBgBlurInput" min="0" max="10" value="3" class="modern-slider" />
+                      </div>
                     </div>
 
                     <div class="form-row-2">
@@ -734,17 +783,28 @@
                     </div>
                   </form>
 
-                  <!-- Canlı Önizleme (Mini Mobil Ekran) -->
+                  <!-- Canlı Önizleme (Mini Mobil Ekran — v2.2 Camsı Hero) -->
                   <div class="live-preview-col">
                     <div class="preview-caption">Canlı Önizleme</div>
                     <div id="livePhonePreview" class="mini-phone-frame">
-                      <div id="previewBgPhoto" class="mini-phone-bg"></div>
-                      <div id="previewBgOverlay" class="mini-phone-overlay"></div>
-                      <div class="mini-phone-inner">
-                        <div id="previewLogoBox" class="mini-phone-logo"></div>
-                        <strong id="previewSchoolName">MEDRESE TALEBE YOKLAMA</strong>
-                        <span id="previewSlogan">İlim • Ahlak • İstikamet</span>
-                        <div class="mini-phone-dots"><i></i><i></i><i></i><i></i><i></i></div>
+                      <div class="mini-hero-preview">
+                        <div id="previewBgPhoto" class="mini-phone-bg"></div>
+                        <div id="previewBgOverlay" class="mini-phone-overlay"></div>
+                        <div class="mini-phone-inner">
+                          <div class="mini-logo-halo">
+                            <div id="previewLogoBox" class="mini-phone-logo"></div>
+                          </div>
+                          <strong id="previewSchoolName">ROWHA SHAHJALAL</strong>
+                          <span id="previewSlogan">İlim • Ahlak • İstikamet</span>
+                          <div class="mini-glass-pills">
+                            <i>16 Ara</i>
+                            <i>● Canlı</i>
+                          </div>
+                        </div>
+                      </div>
+                      <div class="mini-bento-mock">
+                        <div class="mb-card"></div>
+                        <div class="mb-grid"><div></div><div></div></div>
                       </div>
                     </div>
                   </div>
@@ -1252,6 +1312,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=ty5"></script>
+  <script src="app.js?v=ty6"></script>
 </body>
 </html>

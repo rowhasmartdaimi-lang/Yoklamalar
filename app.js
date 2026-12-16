@@ -1,5 +1,5 @@
 /* ============================================================================
-   TALEBE YOKLAMA ONLINE SİSTEMİ — frontend/app.js (v=ty5 / v2.1.1 Bento Zen + Pano PDF + Detay Kartı + Dönem Sonu)
+   TALEBE YOKLAMA ONLINE SİSTEMİ — frontend/app.js (v=ty6 / v2.2 Modern İstanbul Glass & Bento Bento Zen + Pano PDF + Detay Kartı + Dönem Sonu)
    GitHub Pages (Statik) + Google Apps Script (Google Sheets)
    ============================================================================ */
 
@@ -113,7 +113,8 @@ const state = {
     bgPattern: "sade",
     logoData: "",
     bgData: "",
-    bgDim: 38,
+    bgDim: 42,
+    bgBlur: 3,
     excelFooter: "Hazırlayan / Onaylayan — Medrese İdaresi",
     yoklamaTypes: JSON.parse(JSON.stringify(DEFAULT_YOKLAMA_TYPES))
   },
@@ -121,7 +122,8 @@ const state = {
   brandingDraft: {
     logoData: "",
     bgData: "",
-    bgDim: 38,
+    bgDim: 42,
+    bgBlur: 3,
     defaultTheme: "istanbul"
   },
 
@@ -270,29 +272,33 @@ function renderLogoInto(el, logoData) {
   if (logoData && logoData.startsWith("data:image/")) {
     el.innerHTML = `<img src="${logoData}" alt="Kurum Logosu" />`;
   } else {
-    el.innerHTML = DEFAULT_LOGO_SVG;
+    el.innerHTML = `<img src="icon-192.png" alt="Rowha Shahjalal Logosu" />`;
+    const img = el.querySelector("img");
+    if (img) img.onerror = () => { el.innerHTML = DEFAULT_LOGO_SVG; };
   }
 }
 
 function applyBrandingToDom() {
   const s = state.settings;
   const sName = s.schoolName || "Medrese Talebe Yoklama Sistemi";
-  const slogan = s.slogan || "";
-  const dim = Math.max(0, Math.min(85, Number(s.bgDim != null ? s.bgDim : 38)));
+  const slogan = s.slogan || "İlim • Ahlak • İstikamet";
+  const dim = Math.max(0, Math.min(85, Number(s.bgDim != null ? s.bgDim : 42)));
+  const blurPx = Math.max(0, Math.min(12, Number(s.bgBlur != null ? s.bgBlur : 3)));
 
   document.title = sName;
   document.body.setAttribute("data-pattern", s.bgPattern || "sade");
+  document.documentElement.style.setProperty("--hero-blur", `${blurPx}px`);
 
-  // Logo tüm alanlara
-  ["pinLogoBox", "hdrLogoBox", "homeLogoBox", "mobileAdminLogoBox"].forEach((id) => {
+  // Logo tüm alanlara (PIN, Üst Çubuk, Ana Sayfa, Raporlar Hero, Mobil Yönetim)
+  ["pinLogoBox", "hdrLogoBox", "homeLogoBox", "repHeroLogoBox", "mobileAdminLogoBox"].forEach((id) => {
     renderLogoInto($(id), s.logoData);
   });
 
-  // Metinler
   if ($("pinSchoolName")) $("pinSchoolName").textContent = sName;
-  if ($("pinSlogan")) $("pinSlogan").textContent = slogan || "Devam etmek için PIN kodunu giriniz";
+  if ($("pinSlogan")) $("pinSlogan").textContent = slogan;
   if ($("hdrSchoolName")) $("hdrSchoolName").textContent = sName;
   if ($("homeSchoolTitle")) $("homeSchoolTitle").textContent = sName.toUpperCase();
+  if ($("homeSloganLine")) $("homeSloganLine").textContent = slogan;
   if ($("mobileAdminSchoolName")) $("mobileAdminSchoolName").textContent = sName;
 
   const tzLabel = getTz() === "Europe/Istanbul" ? "Türkiye Saati (UTC+3)" : "Bangladeş Saati (UTC+6)";
@@ -300,24 +306,33 @@ function applyBrandingToDom() {
   if ($("hdrSubMeta")) $("hdrSubMeta").textContent = `${tzLabel} • ${roleLbl}`;
   if ($("demoBanner")) $("demoBanner").classList.toggle("hidden", !state.isDemo);
 
-  // PIN & Ana Sayfa Arka Plan Fotoğrafı + Karartma
+  // PIN, Ana Sayfa Hero, Yoklama Hero & Raporlar Hero — Tek Bütünleşik Camsı Arka Plan
   const hasBg = Boolean(s.bgData && s.bgData.startsWith("data:image/"));
+  const topOp = Math.max(0.24, (dim * 0.72) / 100).toFixed(2);
+  const botOp = Math.min(0.94, (dim + 34) / 100).toFixed(2);
+  const vignetteGrad = `linear-gradient(180deg, rgba(9,27,46,${topOp}) 0%, rgba(9,27,46,${botOp}) 100%)`;
+
   const pinBg = $("pinBgLayer"), pinOv = $("pinBgOverlay");
   if (pinBg) {
     pinBg.style.backgroundImage = hasBg ? `url("${s.bgData}")` : "";
     pinBg.classList.toggle("has-photo", hasBg);
   }
-  if (pinOv) {
-    const op = Math.max(0.28, (dim + 15) / 100);
-    pinOv.style.background = `linear-gradient(180deg, rgba(9,27,46,${(op * 0.85).toFixed(2)}) 0%, rgba(9,27,46,${Math.min(0.92, op + 0.18).toFixed(2)}) 100%)`;
-  }
+  if (pinOv) pinOv.style.background = vignetteGrad;
 
   const idCard = $("homeIdentityCard"), idBg = $("homeIdentityBg"), idOv = $("homeIdentityOverlay");
   if (idCard && idBg && idOv) {
     idCard.classList.toggle("has-bg-photo", hasBg);
     idBg.style.backgroundImage = hasBg ? `url("${s.bgData}")` : "";
-    idOv.style.background = `linear-gradient(180deg, rgba(9,27,46,${Math.max(0.2, dim / 100).toFixed(2)}) 0%, rgba(9,27,46,${Math.min(0.9, (dim + 22) / 100).toFixed(2)}) 100%)`;
+    idOv.style.background = vignetteGrad;
   }
+
+  [["attHeroStrip", "attHeroBg", "attHeroOverlay"], ["repHeroStrip", "repHeroBg", "repHeroOverlay"]].forEach(([cId, bId, oId]) => {
+    const cEl = $(cId), bEl = $(bId), oEl = $(oId);
+    if (!cEl || !bEl || !oEl) return;
+    cEl.classList.toggle("has-bg-photo", hasBg);
+    bEl.style.backgroundImage = hasBg ? `url("${s.bgData}")` : "";
+    if (hasBg) oEl.style.background = `linear-gradient(135deg, rgba(9,27,46,${Math.max(0.62, dim / 100).toFixed(2)}) 0%, rgba(15,41,66,${Math.min(0.92, (dim + 36) / 100).toFixed(2)}) 100%)`;
+  });
 }
 
 function compressImageFile(file, maxW, maxH, preferPng = false) {
@@ -602,7 +617,8 @@ function buildInitialDemoDb() {
       bgPattern: "sade",
       logoData: "",
       bgData: "",
-      bgDim: 38,
+      bgDim: 42,
+      bgBlur: 3,
       excelFooter: "Hazırlayan / Onaylayan — Medrese İdaresi",
       yoklamaTypes: JSON.parse(JSON.stringify(DEFAULT_YOKLAMA_TYPES))
     },
@@ -664,7 +680,7 @@ function sanitizeDemoSettings(s, role) {
   return {
     schoolName: s.schoolName, slogan: s.slogan || "", timezone: s.timezone,
     defaultTheme: s.defaultTheme || "istanbul", bgPattern: s.bgPattern || "sade",
-    logoData: s.logoData || "", bgData: s.bgData || "", bgDim: Number(s.bgDim != null ? s.bgDim : 38),
+    logoData: s.logoData || "", bgData: s.bgData || "", bgDim: Number(s.bgDim != null ? s.bgDim : 42), bgBlur: Number(s.bgBlur != null ? s.bgBlur : 3),
     excelFooter: s.excelFooter || "", yoklamaTypes: s.yoklamaTypes, isAdmin: role === "admin"
   };
 }
@@ -676,7 +692,7 @@ function handleDemoApiGet(params) {
       ok: true, schoolName: db.settings.schoolName, slogan: db.settings.slogan || "",
       timezone: db.settings.timezone, defaultTheme: db.settings.defaultTheme || "istanbul",
       bgPattern: db.settings.bgPattern || "sade", logoData: db.settings.logoData || "",
-      bgData: db.settings.bgData || "", bgDim: Number(db.settings.bgDim != null ? db.settings.bgDim : 38)
+      bgData: db.settings.bgData || "", bgDim: Number(db.settings.bgDim != null ? db.settings.bgDim : 42), bgBlur: Number(db.settings.bgBlur != null ? db.settings.bgBlur : 3)
     };
   }
   const role = params.pin === db.settings.adminPin ? "admin" : (params.pin === db.settings.hocaPin ? "hoca" : null);
@@ -773,6 +789,7 @@ function handleDemoApiPost(payload) {
     if (payload.defaultTheme) db.settings.defaultTheme = payload.defaultTheme;
     if (payload.bgPattern) db.settings.bgPattern = payload.bgPattern;
     if (payload.bgDim !== undefined) db.settings.bgDim = Number(payload.bgDim) || 0;
+    if (payload.bgBlur !== undefined) db.settings.bgBlur = Number(payload.bgBlur) || 0;
     if (payload.excelFooter !== undefined) db.settings.excelFooter = payload.excelFooter;
     if (payload.logoData !== undefined) db.settings.logoData = payload.logoData;
     if (payload.bgData !== undefined) db.settings.bgData = payload.bgData;
@@ -1102,15 +1119,13 @@ async function enterAttendanceScreen(typeId, sessionId, dateYmd) {
 function renderHomePage() {
   const today = getTodayParts().ymd;
   const primaryType = state.settings.yoklamaTypes[0];
-  const s = state.settings;
 
-  // 1. Kimlik Kartı
-  const sloganPart = s.slogan ? `${s.slogan} • ` : "";
-  $("homeDateSlogan").textContent = `${sloganPart}${formatDateTrLong(today)}`;
-  $("homeLiveStatusText").textContent = state.isDemo ? "Önizleme Modu • Yerel Kayıt" : "Çevrimiçi • Canlı Senkronizasyon";
+  // 1. Camsı Hero Kartı (Ayrı Slogan + 2 Cam Kapsül)
+  if ($("homeDatePill")) $("homeDatePill").textContent = formatDateTrLong(today);
+  if ($("homeLiveStatusText")) $("homeLiveStatusText").textContent = state.isDemo ? "Önizleme • Yerel" : "Çevrimiçi • Canlı";
   applyBrandingToDom();
 
-  // 2. Dinamik Vakit Akışı (Smart Action Widget)
+  // 2. Dinamik Vakit Akışı (v2.2 İnteraktif Kapsüller)
   const sessions = primaryType.sessions || [];
   let doneCount = 0;
   let nextPendingSession = null;
@@ -1122,7 +1137,7 @@ function renderHomePage() {
 
   const totalSess = sessions.length || 1;
   const pct = Math.round((doneCount / totalSess) * 100);
-  const circ = 194.78;
+  const circ = 201.06;
   $("homeRingArc").setAttribute("stroke-dashoffset", String(circ - (circ * pct / 100)));
   $("homeRingFraction").textContent = `${doneCount}/${totalSess}`;
   $("homeRingPct").textContent = `%${pct}`;
@@ -1139,22 +1154,20 @@ function renderHomePage() {
     const isDone = Boolean(lg && Object.keys(lg.records || {}).length);
     const isCur = !allDone && focusSess && sess.id === focusSess.id;
     const cls = isDone ? "is-done" : (isCur ? "is-current" : "");
-    return `<button type="button" class="tl-node ${cls}" data-home-vakit="${escHtml(sess.id)}">
-      <span class="tl-dot">${isDone ? SVG_ICONS.checkSm : ""}</span>
-      <span class="tl-lbl">${escHtml(sess.name)}</span>
+    return `<button type="button" class="vp-pill ${cls}" data-home-vakit="${escHtml(sess.id)}">
+      <span>${escHtml(sess.name)}</span>${isDone ? SVG_ICONS.checkSm : ""}
     </button>`;
   }).join("");
 
   const effHoca = resolveEffectiveHoca(primaryType);
   $("homeStartCtaTitle").textContent = allDone ? "Yoklamaları İncele" : `${focusSess ? focusSess.name : ""} Yoklamasını Başlat`;
-  $("homeStartCtaSub").textContent = effHoca.name ? `Sorumlu: ${effHoca.name}` : "Hoca seçilerek başlanır";
+  $("homeStartCtaSub").textContent = effHoca.name ? `Sorumlu Hoca: ${effHoca.name}` : "Hoca seçilerek başlanır";
   $("homeStartAttendanceBtn").setAttribute("data-target-sess", focusSess ? focusSess.id : "");
 
-  // 3. Smart Bento Grid (4 Rafine Kart + Ek Yoklama Türleri)
+  // 3. Zenginleştirilmiş 4 Bento Kartı (Katmanlı Gradyan + ↗ + Mini Barlar)
   const extraTypes = state.settings.yoklamaTypes.slice(1);
   const tiles = [];
 
-  // Kart 1+: Ek Yoklama Türleri (Ders, Etüt vb.) varsa göster, yoksa "+ Yeni Yoklama Ekle"
   if (extraTypes.length) {
     extraTypes.forEach((et) => {
       let eDone = 0;
@@ -1169,7 +1182,7 @@ function renderHomePage() {
             <div class="tile-title">${escHtml(et.name)}</div>
             <div class="tile-sub">${escHtml(subTxt)}</div>
           </div>
-          <span class="tile-ico">${getTypeIconSvg(et.icon)}</span>
+          <span class="tile-arrow">↗</span>
         </div>
         <span class="tile-pill">${eDone} / ${et.sessions.length} Bugün</span>
       </button>`);
@@ -1181,79 +1194,87 @@ function renderHomePage() {
           <div class="tile-title">Ders / Ek Yoklama</div>
           <div class="tile-sub">Yeni yoklama türü tanımlayın</div>
         </div>
-        <span class="tile-ico">${SVG_ICONS.plus}</span>
+        <span class="tile-arrow">↗</span>
       </div>
-      <span class="tile-pill">+ Yoklama Ekle</span>
+      <span class="tile-pill is-dashed">+ Yoklama Ekle</span>
     </button>`);
   }
 
-  // Kart 2: Nöbetçi / Sorumlu Hoca
   const hocaDisplay = effHoca.name || (state.hocas.length ? state.hocas[0].name : "Hoca Seçilmedi");
   tiles.push(`<button type="button" class="bento-tile tile-sand" id="homeTileHoca">
-    <div class="tile-top">
-      <div>
-        <div class="tile-title">Yoklama Sorumlusu</div>
-        <div class="tile-sub">${escHtml(hocaDisplay)}</div>
-      </div>
-      <span class="tile-ico">${SVG_ICONS.user}</span>
+    <div class="tile-top" style="margin-bottom:4px;">
+      <div class="tile-title">Yoklama Sorumlusu</div>
+      <span class="tile-arrow">↗</span>
     </div>
-    <span class="tile-pill">${effHoca.name ? "Hocayı Değiştir" : "Hoca Seç"}</span>
+    <div class="tile-hoca-row">
+      <span class="tile-hoca-av">${escHtml(getInitials(hocaDisplay))}</span>
+      <div style="min-width:0;">
+        <div class="tile-title" style="font-size:0.82rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escHtml(hocaDisplay)}</div>
+        <div class="tile-sub" style="margin-top:1px;">${effHoca.name ? "Değiştir" : "Hoca Seç"}</div>
+      </div>
+    </div>
   </button>`);
 
-  // Kart 3: Raporlar & Analiz (Canlı Haftalık % + Mini Sparkline SVG!)
   const wkDates = getWeekDates(today);
   const wkPcts = wkDates.map((d) => {
     let v = 0, tot = 0;
     primaryType.sessions.forEach((ss) => {
       const lg = state.logsByKey[`${d}|${primaryType.id}|${ss.id}`];
       if (!lg || !lg.records) return;
-      Object.values(lg.records).forEach((code) => { tot++; if (code === "V") v++; });
+      Object.values(lg.records).forEach((code) => { tot++; if (code === "V" || code === "G") v++; });
     });
     return tot ? Math.round((v / tot) * 100) : null;
   });
   let wkSum = 0, wkCnt = 0;
   wkPcts.forEach((p) => { if (p !== null) { wkSum += p; wkCnt++; } });
   const wkAvg = wkCnt ? (wkSum / wkCnt).toFixed(1).replace(".", ",") : "0,0";
-  const sparkSvg = buildMiniSparklineSvg(wkPcts);
+  const miniBarsSvg = buildHomeMiniBarsSvg(wkPcts, wkCnt > 0);
 
   tiles.push(`<button type="button" class="bento-tile tile-white" data-home-go="raporlar">
-    <div class="tile-top">
+    <div class="tile-top" style="margin-bottom:4px;">
       <div>
         <div class="tile-title">Raporlar &amp; Excel</div>
         <div class="tile-sub">Haftalık %${wkAvg} Katılım</div>
       </div>
-      <span class="tile-ico">${SVG_ICONS.chart}</span>
+      <span class="tile-arrow">↗</span>
     </div>
-    ${sparkSvg}
+    <div class="tile-rep-bottom">
+      <span class="tile-pill" style="margin-top:0;">Raporu İncele →</span>
+      ${miniBarsSvg}
+    </div>
   </button>`);
 
-  // Kart 4: Kurum & Yönetim
+  const activeHocaCnt = state.hocas.filter((h) => h.active !== false).length;
   tiles.push(`<button type="button" class="bento-tile tile-slate" data-home-go="yonetim">
-    <div class="tile-top">
+    <div class="tile-top" style="margin-bottom:4px;">
       <div>
         <div class="tile-title">Kurum &amp; Yönetim</div>
         <div class="tile-sub">Logo, Tema, Excel &amp; Ayarlar</div>
       </div>
-      <span class="tile-ico">${SVG_ICONS.settings}</span>
+      <span class="tile-arrow">↗</span>
     </div>
-    <span class="tile-pill">${getActiveStudents().length} Aktif Talebe</span>
+    <div class="tile-pills-pair">
+      <span class="tile-pill">${getActiveStudents().length} Talebe</span>
+      <span class="tile-pill">${activeHocaCnt} Hoca</span>
+    </div>
   </button>`);
 
   $("homeBentoGrid").innerHTML = tiles.join("");
   renderCriticalAlertCard($("homeCriticalCard"), $("homeCriticalBadge"), $("homeCriticalList"), primaryType.id);
 }
 
-function buildMiniSparklineSvg(vals) {
-  const clean = vals.map((v) => (v === null ? 75 : v));
-  const w = 160, h = 28, pad = 4;
-  const pts = clean.map((v, i) => {
-    const x = pad + (i * (w - pad * 2)) / Math.max(1, clean.length - 1);
-    const y = h - pad - ((Math.max(40, Math.min(100, v)) - 40) / 60) * (h - pad * 2);
-    return `${x.toFixed(1)},${y.toFixed(1)}`;
-  }).join(" ");
-  return `<svg viewBox="0 0 ${w} ${h}" class="tile-sparkline" preserveAspectRatio="none">
-    <polyline fill="none" stroke="#C99738" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" points="${pts}"/>
-  </svg>`;
+function buildHomeMiniBarsSvg(vals, hasData) {
+  const ghostHeights = [10, 16, 13, 21, 18, 25, 19];
+  const bars = vals.slice(0, 7).map((v, i) => {
+    const x = i * 10;
+    const h = hasData ? (v === null ? 6 : Math.max(6, Math.round((v / 100) * 28))) : ghostHeights[i];
+    const y = 30 - h;
+    const fill = !hasData
+      ? "rgba(15,41,66,0.14)"
+      : (v === null ? "rgba(15,41,66,0.12)" : (i === 6 || v >= 90 ? "#C99738" : "#0F2942"));
+    return `<rect x="${x}" y="${y}" width="6.5" height="${h}" rx="3" fill="${fill}"/>`;
+  }).join("");
+  return `<svg viewBox="0 0 68 32" class="mini-bars-svg" aria-hidden="true">${bars}</svg>`;
 }
 
 // ============================================================================
@@ -1339,7 +1360,8 @@ function renderYoklamaPage() {
     loadDraftFromSaved();
   }
 
-  // 1. Üst İnce Tarih & Hoca Şeridi
+  // 1. Camsı Başlık, Tarih & Hoca Şeridi
+  if ($("attHeroTypeName")) $("attHeroTypeName").textContent = typeObj.name;
   $("slimDateLabel").textContent = formatDateSlim(state.selectedDate);
   renderWeekStrip(typeObj);
 
@@ -1364,8 +1386,9 @@ function renderYoklamaPage() {
     const k = `${state.selectedDate}|${typeObj.id}|${s.id}`;
     const hasLog = Boolean(state.logsByKey[k] && Object.keys(state.logsByKey[k].records || {}).length);
     const act = s.id === state.selectedSessionId ? "active" : "";
-    return `<button type="button" class="session-tab ${act}" data-select-session="${escHtml(s.id)}">
-      <span>${escHtml(s.name)}</span>${hasLog ? '<span class="st-dot"></span>' : ""}
+    const doneCls = hasLog && !act ? "is-done" : "";
+    return `<button type="button" class="session-tab ${act} ${doneCls}" data-select-session="${escHtml(s.id)}">
+      <span>${escHtml(s.name)}</span>${hasLog ? SVG_ICONS.checkSm : ""}
     </button>`;
   }).join("");
 
@@ -1865,8 +1888,8 @@ function renderSvgBarChart(containerEl, items) {
     const cx = padL + idx * slotW + slotW / 2;
     const x = cx - barW / 2;
     const y = padT + chartH - bh;
-    const isDark = document.body.getAttribute("data-theme") === "gece";
-    const fill = pct >= 90 ? (isDark ? "#E5B74D" : "#0F2942") : (pct >= 75 ? "#C99738" : "#DC2626");
+    const gradKey = `svgBarG_${containerEl.id}`;
+    const fill = pct >= 90 ? `url(#${gradKey}_hi)` : (pct >= 75 ? `url(#${gradKey}_mid)` : "#DC2626");
     const tipData = escHtml(`${it.label}|%${pct}|Var: ${it.V} • Yok: ${it.Y} • İzinli: ${it.I} • Hasta: ${it.H}${it.G ? " • Geç: " + it.G : ""}`);
     const shortLbl = it.label.length > 8 ? it.label.slice(0, 7) + "…" : it.label;
 
@@ -1877,7 +1900,19 @@ function renderSvgBarChart(containerEl, items) {
     </g>`;
   }).join("");
 
-  containerEl.innerHTML = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">${gridLines}${bars}</svg>`;
+  const gk = `svgBarG_${containerEl.id}`;
+  const isDarkTheme = document.body.getAttribute("data-theme") === "gece";
+  const defs = `<defs>
+    <linearGradient id="${gk}_hi" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="${isDarkTheme ? "#F6DF98" : "#D5A243"}"/>
+      <stop offset="100%" stop-color="${isDarkTheme ? "#C99738" : "#0F2942"}"/>
+    </linearGradient>
+    <linearGradient id="${gk}_mid" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#E5B74D"/>
+      <stop offset="100%" stop-color="#9A6D1C"/>
+    </linearGradient>
+  </defs>`;
+  containerEl.innerHTML = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">${defs}${gridLines}${bars}</svg>`;
 }
 
 function renderReportDashboardUi(m) {
@@ -1944,7 +1979,7 @@ function renderReportDashboardUi(m) {
         <div class="arank-name">${escHtml(r.student.name)}</div>
         <div class="arank-sub">${escHtml(r.student.nevi)} • ${escHtml(r.student.grup)} • %${Math.round(r.pct)}</div>
       </div>
-      <span class="arank-pill bad">${r.Y} Yok</span>
+      <span class="arank-pill bad">${r.Y} Yok</span><span class="tile-arrow" style="margin-left:4px;">↗</span>
     </div>
   `).join("") : `<div class="card-sub">Elhamdülillah, bu dönemde devamsız kaydı yok.</div>`;
 
@@ -2446,12 +2481,14 @@ function loadBrandingEditor() {
   state.brandingDraft = {
     logoData: s.logoData || "",
     bgData: s.bgData || "",
-    bgDim: Number(s.bgDim != null ? s.bgDim : 38),
+    bgDim: Number(s.bgDim != null ? s.bgDim : 42),
+    bgBlur: Number(s.bgBlur != null ? s.bgBlur : 3),
     defaultTheme: s.defaultTheme || "istanbul"
   };
   $("brandSchoolNameInput").value = s.schoolName || "";
   $("brandSloganInput").value = s.slogan || "";
   $("brandBgDimInput").value = String(state.brandingDraft.bgDim);
+  $("brandBgBlurInput").value = String(state.brandingDraft.bgBlur);
   $("brandPatternSelect").value = s.bgPattern || "sade";
   $("brandExcelFooterInput").value = s.excelFooter || "";
   syncBrandingLivePreview();
@@ -2475,13 +2512,15 @@ function syncBrandingLivePreview() {
     prevBg.style.backgroundImage = "";
   }
   $("brandBgDimVal").textContent = `%${d.bgDim}`;
-  $("previewBgOverlay").style.opacity = String(Math.max(0.18, d.bgDim / 100));
-  $("previewSchoolName").textContent = ($("brandSchoolNameInput").value.trim() || "MEDRESE TALEBE YOKLAMA").toUpperCase();
+  $("brandBgBlurVal").textContent = `${d.bgBlur}px`;
+  prevBg.style.filter = `blur(${d.bgBlur}px)`;
+  $("previewBgOverlay").style.opacity = String(Math.max(0.22, (d.bgDim + 16) / 100));
+  $("previewSchoolName").textContent = ($("brandSchoolNameInput").value.trim() || "ROWHA SHAHJALAL").toUpperCase();
   $("previewSlogan").textContent = $("brandSloganInput").value.trim() || "İlim • Ahlak • İstikamet";
 
-  const frame = $("livePhonePreview");
+  const miniHero = $("livePhonePreview").querySelector(".mini-hero-preview");
   const themeColor = THEME_META_COLORS[d.defaultTheme] || "#0F2942";
-  frame.style.background = `linear-gradient(155deg, ${themeColor}, #1e476e)`;
+  if (miniHero) miniHero.style.background = `linear-gradient(155deg, ${themeColor}, #1e476e)`;
   document.querySelectorAll("[data-brand-theme]").forEach((btn) => {
     btn.classList.toggle("active", btn.getAttribute("data-brand-theme") === d.defaultTheme);
   });
@@ -3111,6 +3150,7 @@ function bindEvents() {
   $("resetBgBtn").addEventListener("click", () => { state.brandingDraft.bgData = ""; syncBrandingLivePreview(); });
 
   $("brandBgDimInput").addEventListener("input", (e) => { state.brandingDraft.bgDim = Number(e.target.value) || 0; syncBrandingLivePreview(); });
+  $("brandBgBlurInput").addEventListener("input", (e) => { state.brandingDraft.bgBlur = Number(e.target.value) || 0; syncBrandingLivePreview(); });
   $("brandSchoolNameInput").addEventListener("input", syncBrandingLivePreview);
   $("brandSloganInput").addEventListener("input", syncBrandingLivePreview);
   document.querySelectorAll("[data-brand-theme]").forEach((btn) => {
@@ -3129,6 +3169,7 @@ function bindEvents() {
         defaultTheme: state.brandingDraft.defaultTheme,
         bgPattern: $("brandPatternSelect").value,
         bgDim: state.brandingDraft.bgDim,
+        bgBlur: state.brandingDraft.bgBlur,
         excelFooter: $("brandExcelFooterInput").value.trim(),
         logoData: state.brandingDraft.logoData,
         bgData: state.brandingDraft.bgData
@@ -3646,9 +3687,11 @@ function exportMadingPdf() {
   const schoolTitle = escHtml((s.schoolName || "MEDRESE TALEBE YOKLAMA SİSTEMİ").toUpperCase());
   const sloganTxt = escHtml(s.slogan || "İlim • Ahlak • İstikamet");
   const footerSig = escHtml(s.excelFooter || "Medrese İdaresi • Onay & İmza");
+  let defaultIconHref = "";
+  try { defaultIconHref = new URL("icon-192.png", window.location.href).href; } catch (_) {}
   const logoHtml = (s.logoData && s.logoData.startsWith("data:image/"))
     ? `<img src="${s.logoData}" alt="Logo" />`
-    : DEFAULT_LOGO_SVG;
+    : (defaultIconHref ? `<img src="${defaultIconHref}" alt="Logo" />` : DEFAULT_LOGO_SVG);
 
   const periodBadge = m.period === "haftalik" ? "HAFTALIK PANO İLANI"
     : (m.period === "aylik" ? "AYLIK PANO İLANI" : "YILLIK PANO İLANI");
