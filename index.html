@@ -1,0 +1,1257 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta id="metaThemeColor" name="theme-color" content="#0F2942" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Talebe Yoklama Online Sistemi</title>
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css?v=ty4" />
+</head>
+<body data-theme="istanbul" data-pattern="sade">
+
+  <!-- ==================== 1. PIN GİRİŞ EKRANI ==================== -->
+  <section id="pinScreen" class="pin-screen">
+    <div id="pinBgLayer" class="pin-bg-layer" aria-hidden="true"></div>
+    <div id="pinBgOverlay" class="pin-bg-overlay" aria-hidden="true"></div>
+
+    <div class="pin-card">
+      <div id="pinLogoBox" class="pin-logo-box" aria-hidden="true"></div>
+      <div class="pin-kicker">ONLİNE YOKLAMA SİSTEMİ</div>
+      <h1 id="pinSchoolName">Medrese Talebe Yoklama Sistemi</h1>
+      <p id="pinSlogan" class="pin-slogan">İlim • Ahlak • İstikamet</p>
+
+      <div id="pinDots" class="pin-dots" aria-label="PIN Göstergesi">
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+      </div>
+      <div id="pinErrorMsg" class="pin-error hidden"></div>
+
+      <div class="pin-keypad">
+        <button type="button" class="pin-key" data-digit="1">1</button>
+        <button type="button" class="pin-key" data-digit="2">2</button>
+        <button type="button" class="pin-key" data-digit="3">3</button>
+        <button type="button" class="pin-key" data-digit="4">4</button>
+        <button type="button" class="pin-key" data-digit="5">5</button>
+        <button type="button" class="pin-key" data-digit="6">6</button>
+        <button type="button" class="pin-key" data-digit="7">7</button>
+        <button type="button" class="pin-key" data-digit="8">8</button>
+        <button type="button" class="pin-key" data-digit="9">9</button>
+        <button type="button" class="pin-key pin-key-util" id="pinClearBtn">Temizle</button>
+        <button type="button" class="pin-key" data-digit="0">0</button>
+        <button type="button" class="pin-key pin-key-util" id="pinBackBtn" aria-label="Sil">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"/><line x1="18" y1="9" x2="12" y2="15"/><line x1="12" y1="9" x2="18" y2="15"/></svg>
+        </button>
+      </div>
+
+      <div class="pin-footer-note" id="pinModeHint">
+        Varsayılan Hoca PIN: <strong>1453</strong> • Yönetici PIN: <strong>2026</strong>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 2. ANA UYGULAMA KABUĞU ==================== -->
+  <div id="appShell" class="app-shell hidden">
+
+    <!-- Üst Kurumsal Navigasyon Çubuğu (Masaüstü Tam, Mobil İnce) -->
+    <header class="app-header">
+      <div class="header-inner">
+        <button type="button" id="hdrBrandBtn" class="header-brand" title="Ana Sayfa">
+          <div id="hdrLogoBox" class="brand-logo-sm" aria-hidden="true"></div>
+          <div class="brand-text">
+            <div id="hdrSchoolName" class="brand-title">Medrese Talebe Yoklama Sistemi</div>
+            <div id="hdrSubMeta" class="brand-sub">Bangladeş Saati (UTC+6)</div>
+          </div>
+        </button>
+
+        <nav class="desktop-nav" aria-label="Ana Menü">
+          <button type="button" class="dnav-btn active" data-tab="home">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/></svg>
+            <span>Ana Sayfa</span>
+          </button>
+          <button type="button" class="dnav-btn" data-tab="yoklama">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M9 12l2 2 4-4"/><path d="M8 2v4M16 2v4"/></svg>
+            <span>Yoklama</span>
+          </button>
+          <button type="button" class="dnav-btn" data-tab="raporlar">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+            <span>Raporlar</span>
+          </button>
+          <button type="button" class="dnav-btn" data-tab="yonetim">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            <span>Yönetim</span>
+          </button>
+        </nav>
+
+        <div class="header-actions">
+          <button type="button" id="themeCycleBtn" class="icon-btn" title="Tema Değiştir" aria-label="Tema Değiştir">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.93 0 1.5-.75 1.5-1.5 0-.39-.15-.74-.39-1.01-.23-.26-.38-.61-.38-.99 0-.83.67-1.5 1.5-1.5H16c2.76 0 5-2.24 5-5 0-4.42-4.03-8-9-8z"/></svg>
+          </button>
+          <button type="button" id="syncBtn" class="icon-btn" title="Verileri Yenile" aria-label="Yenile">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+          </button>
+          <button type="button" id="logoutBtn" class="icon-btn" title="Kilitle / Çıkış" aria-label="Çıkış">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Demo & Çevrimdışı Kuyruk Durum Şeritleri -->
+      <div id="demoBanner" class="demo-banner hidden">
+        <span>Önizleme (Demo) Modu — Veriler bu tarayıcıda saklanır. Bulut bağlantısı için <code>app.js</code> içine Apps Script URL yapıştırın.</span>
+      </div>
+      <div id="offlineQueueBanner" class="offline-banner hidden">
+        <span id="offlineQueueText">Çevrimdışı taslak korundu.</span>
+        <button type="button" id="retryOfflineQueueBtn" class="btn-retry-offline">Şimdi Gönder</button>
+      </div>
+    </header>
+
+    <!-- ANA İÇERİK ALANI -->
+    <main class="app-main">
+
+      <!-- ==================== PANEL 0: BENTO ZEN ANA SAYFA ==================== -->
+      <section id="tabHome" class="tab-panel">
+        <div class="home-bento-shell">
+
+          <!-- A) Prestijli Kurumsal Kimlik & Logo Kartı -->
+          <div id="homeIdentityCard" class="bento-card home-identity-card">
+            <div id="homeIdentityBg" class="identity-bg-photo" aria-hidden="true"></div>
+            <div id="homeIdentityOverlay" class="identity-bg-overlay" aria-hidden="true"></div>
+            <div class="identity-content">
+              <div id="homeLogoBox" class="home-logo-medallion" aria-hidden="true"></div>
+              <h1 id="homeSchoolTitle" class="home-school-title">MEDRESE TALEBE YOKLAMA SİSTEMİ</h1>
+              <div id="homeDateSlogan" class="home-date-slogan">İlim • Ahlak • İstikamet</div>
+              <div class="home-live-pill">
+                <span class="live-dot"></span>
+                <span id="homeLiveStatusText">Çevrimiçi • Canlı Senkronizasyon</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- B) Dinamik Akıllı Vakit Akışı Kartı (Smart Action Widget) -->
+          <div class="section-mini-label">GÜNLÜK VAKİT AKIŞI</div>
+          <div class="bento-card smart-action-card">
+            <div class="smart-action-top">
+              <div class="smart-ring-box">
+                <svg viewBox="0 0 76 76" class="smart-ring-svg">
+                  <circle cx="38" cy="38" r="31" class="smart-ring-track"></circle>
+                  <circle cx="38" cy="38" r="31" id="homeRingArc" class="smart-ring-fill" stroke-dasharray="194.78" stroke-dashoffset="194.78"></circle>
+                </svg>
+                <div class="smart-ring-center">
+                  <strong id="homeRingFraction">0/5</strong>
+                  <span id="homeRingPct">%0</span>
+                </div>
+              </div>
+
+              <div class="smart-action-main">
+                <div class="smart-title-row">
+                  <h2 id="homeNextVakitTitle" class="smart-vakit-title">Sabah Vakti Yoklaması</h2>
+                  <span id="homeNextVakitBadge" class="gold-soft-badge">Sıradaki Vakit</span>
+                </div>
+                <div id="homeTimelineRail" class="home-timeline-rail" role="group" aria-label="Günlük Vakitler"></div>
+              </div>
+            </div>
+
+            <button type="button" id="homeStartAttendanceBtn" class="btn-hero-cta">
+              <span class="cta-main-line">
+                <span id="homeStartCtaTitle">Yoklamayı Başlat</span>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+              </span>
+              <span id="homeStartCtaSub" class="cta-sub-line">Sorumlu hoca seçilerek başlanır</span>
+            </button>
+          </div>
+
+                    <!-- B2) Kritik Takip Uyarısı (Yalnızca Peş Peşe Devamsızlık Varsa Görünür) -->
+          <div id="homeCriticalCard" class="bento-card critical-alert-card hidden">
+            <div class="crit-head-row">
+              <div>
+                <div class="crit-title">Kritik Takip • Devamsızlık Uyarısı</div>
+                <div class="crit-sub">Peş peşe 3+ vakit veya haftada 5+ Yok olan talebeler</div>
+              </div>
+              <span id="homeCriticalBadge" class="arank-pill bad">0 Talebe</span>
+            </div>
+            <div id="homeCriticalList" class="crit-list"></div>
+          </div>
+
+          <!-- C) Akıllı Bento Izgarası (Smart Bento Grid) -->
+          <div class="section-mini-label">HIZLI ERİŞİM VE MODÜLLER</div>
+          <div id="homeBentoGrid" class="smart-bento-grid"></div>
+
+        </div>
+      </section>
+
+      <!-- ==================== PANEL 1: TEMİZ YOKLAMA EKRANI ==================== -->
+      <section id="tabYoklama" class="tab-panel hidden">
+        <div class="workspace-narrow">
+
+          <!-- Ultra-İnce Üst Kontrol Şeridi (← Geri | ◀ 16 Ara, Çar ▶ | Hoca) -->
+          <div class="att-slim-header">
+            <button type="button" id="attendanceBackBtn" class="slim-back-btn" title="Geri Dön">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+              <span>Geri</span>
+            </button>
+
+            <div class="slim-date-capsule">
+              <button type="button" id="prevDayBtn" class="cap-arrow" title="Önceki Gün" aria-label="Önceki Gün">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+              </button>
+              <button type="button" id="toggleWeekDrawerBtn" class="cap-date-btn" title="7 Günlük Takvimi Aç/Kapat">
+                <span id="slimDateLabel">16 Ara, Çar</span>
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+              </button>
+              <button type="button" id="nextDayBtn" class="cap-arrow" title="Sonraki Gün" aria-label="Sonraki Gün">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+              </button>
+            </div>
+
+            <button type="button" id="activeHocaChipBtn" class="slim-hoca-chip" title="Yoklamayı Alan Hocayı Değiştir">
+              <span id="activeHocaInitials" class="chip-avatar">H</span>
+              <span class="chip-hoca-text">
+                <strong id="activeHocaName">Hoca Seç</strong>
+                <small id="activeHocaActionLbl">Değiştir</small>
+              </span>
+            </button>
+          </div>
+
+          <!-- Açılır / Kapanır 7 Günlük Hafta Şeridi + Tarih Seçici -->
+          <div id="collapsibleWeekDrawer" class="bento-card week-drawer hidden">
+            <div class="week-drawer-top">
+              <div class="week-drawer-nav">
+                <button type="button" id="prevWeekBtn" class="mini-sq-btn" title="Önceki Hafta">◀</button>
+                <div>
+                  <div id="activeDateLabel" class="wd-date-long">—</div>
+                  <div id="activeWeekRange" class="wd-week-range">—</div>
+                </div>
+                <button type="button" id="nextWeekBtn" class="mini-sq-btn" title="Sonraki Hafta">▶</button>
+              </div>
+              <div class="week-drawer-right">
+                <button type="button" id="todayBtn" class="btn-ghost-xs">Bugün</button>
+                <input type="date" id="yoklamaDateInput" class="input-xs" aria-label="Tarih Seç" />
+              </div>
+            </div>
+            <div id="weekStrip" class="week-strip" role="group" aria-label="7 Günlük Hafta Şeridi"></div>
+          </div>
+
+          <!-- Yoklama Türü & Aktif Grup Şeridi -->
+          <div class="type-switch-row">
+            <div id="yoklamaTypeTabs" class="pill-scroll-row" role="tablist"></div>
+            <span id="activeGroupScopeBadge" class="scope-pill hidden"></span>
+            <button type="button" id="quickAddYoklamaBtn" class="btn-add-subtle" title="Yeni Yoklama Ekle">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              <span>Yoklama Ekle</span>
+            </button>
+          </div>
+
+          <!-- Vakit / Oturum Segmented Bar + İnce Altın İlerleme Çizgisi -->
+          <div class="bento-card att-session-card">
+            <div class="session-seg-wrap">
+              <div id="sessionTabs" class="session-seg-bar" role="tablist"></div>
+              <button type="button" id="quickAddSessionBtn" class="session-add-btn" title="Yeni Vakit / Oturum Ekle">+</button>
+            </div>
+            <div class="thin-progress-track">
+              <div id="attProgressFill" class="thin-progress-fill" style="width:0%"></div>
+            </div>
+
+            <div class="session-meta-line">
+              <div id="sessionSavedMeta" class="saved-meta-txt">
+                <span class="saved-dot"></span> Henüz kayıt girilmedi.
+              </div>
+              <div id="waInlineActions" class="wa-inline-actions hidden">
+                <button type="button" id="openWaSummaryBtn" class="btn-wa-pill">WhatsApp Özeti</button>
+              </div>
+            </div>
+
+            <div id="localDraftNotice" class="draft-pill-notice hidden">
+              Değişiklikleriniz bu cihazda taslak olarak korunuyor. Kaydetmeyi unutmayın.
+            </div>
+
+            <div class="att-actions-stack">
+              <button type="button" id="markAllVarBtn" class="btn-soft-emerald">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                <span>Tümünü Var Yap</span>
+              </button>
+              <div class="att-filter-grid">
+                <div class="search-field-wrap">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                  <input type="search" id="attSearchInput" placeholder="Talebe ara..." />
+                </div>
+                <select id="attNeviFilter" aria-label="Nevi Filtresi"></select>
+                <select id="attGrupFilter" aria-label="Grup Filtresi"></select>
+              </div>
+            </div>
+
+            <div class="att-counters-bar">
+              <span class="cnt-chip is-v">Var <strong id="cntVar">0</strong></span>
+              <span class="cnt-chip is-y">Yok <strong id="cntYok">0</strong></span>
+              <span class="cnt-chip is-i">İzinli <strong id="cntIzin">0</strong></span>
+              <span class="cnt-chip is-h">Hasta <strong id="cntHasta">0</strong></span>
+              <span id="cntGecChip" class="cnt-chip is-g hidden">Geç <strong id="cntGec">0</strong></span>
+              <span class="cnt-chip is-e">Boş <strong id="cntEmpty">0</strong></span>
+            </div>
+          </div>
+
+          <div id="inactiveDayNotice" class="subtle-info-banner hidden"></div>
+
+          <!-- Tek Birleşik Beyaz Bento Kart İçinde Temiz Talebe Listesi -->
+          <div id="studentAttendanceCard" class="bento-card unified-student-card">
+            <div id="studentAttendanceList" class="unified-student-list"></div>
+          </div>
+
+          <!-- Boş Talebe Durumu -->
+          <div id="emptyStudentsNotice" class="bento-card empty-state-card hidden">
+            <div class="empty-icon-circle">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            </div>
+            <h3>Henüz Talebe Eklenmedi</h3>
+            <p><strong>Yönetim → Excel ile Talebe Yükle</strong> ekranından tüm talebe ve grup hocalarınızı tek seferde yükleyebilirsiniz.</p>
+            <button type="button" id="goManageStudentsBtn" class="btn-primary">Yönetim Paneline Git</button>
+          </div>
+
+          <!-- Buzlu Cam Yüzen Kaydet Çubuğu (Floating Frosted Glass Save Dock) -->
+          <div id="stickySaveBar" class="floating-save-dock">
+            <div class="save-dock-meta">
+              <strong id="saveBarTitle">0 / 0 İşaretlendi</strong>
+              <span id="saveBarSub">Sabah • Bugün</span>
+            </div>
+            <button type="button" id="saveAttendanceBtn" class="btn-navy-gold">Kaydet</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== PANEL 2: EXECUTIVE RAPORLAR DASHBOARD ==================== -->
+      <section id="tabRaporlar" class="tab-panel hidden">
+
+        <!-- Tek Satır Kontrol & Excel İndir Şeridi -->
+        <div class="bento-card report-bar-card">
+          <div class="report-bar-top">
+            <div class="period-segmented" role="tablist">
+              <button type="button" class="pseg-btn active" data-period="haftalik">Haftalık</button>
+              <button type="button" class="pseg-btn" data-period="aylik">Aylık</button>
+              <button type="button" class="pseg-btn" data-period="yillik">Yıllık</button>
+            </div>
+
+            <div class="report-filters-inline">
+              <select id="repTypeSelect" aria-label="Yoklama Türü"></select>
+              <div class="period-nav-inline">
+                <button type="button" id="repPrevPeriodBtn" class="mini-sq-btn" title="Önceki Dönem">◀</button>
+                <input type="date" id="repWeekDateInput" aria-label="Hafta Seç" />
+                <input type="month" id="repMonthInput" class="hidden" aria-label="Ay Seç" />
+                <select id="repYearSelect" class="hidden" aria-label="Yıl Seç"></select>
+                <button type="button" id="repNextPeriodBtn" class="mini-sq-btn" title="Sonraki Dönem">▶</button>
+              </div>
+              <select id="repNeviSelect" aria-label="Nevi"></select>
+              <select id="repGrupSelect" aria-label="Grup"></select>
+            </div>
+
+            <div class="report-export-btns">
+              <button type="button" id="exportPdfBtn" class="btn-pdf-pano" title="Mading / Duyuru Panosu İçin A4 PDF Tasarımı">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+                <span>Pano PDF İndir</span>
+              </button>
+              <button type="button" id="exportExcelBtn" class="btn-excel-premium">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                <span>Excel (.xlsx)</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="report-sub-strip">
+            <span id="repPeriodSummaryLine" class="rep-period-caption">—</span>
+            <div id="repMissingTodayStrip" class="rep-missing-pills hidden"></div>
+          </div>
+        </div>
+
+        <!-- Kritik Takip Şeridi (Peş Peşe Yok + Veli WhatsApp) -->
+        <div id="repCriticalCard" class="bento-card critical-alert-card hidden" style="margin-bottom:14px;">
+          <div class="crit-head-row">
+            <div>
+              <div class="crit-title">Kritik Takip • Peş Peşe veya Sık Devamsızlık</div>
+              <div class="crit-sub">Talebe kartını açmak için isme, veliyi bilgilendirmek için WhatsApp butonuna dokunun</div>
+            </div>
+            <span id="repCriticalBadge" class="arank-pill bad">0 Talebe</span>
+          </div>
+          <div id="repCriticalList" class="crit-list"></div>
+        </div>
+
+        <!-- 4 Executive Bento KPI Kartı -->
+        <div class="kpi-bento-grid">
+          <div class="bento-card kpi-box kpi-ring-card">
+            <div class="kpi-ring-wrap">
+              <svg viewBox="0 0 68 68" class="kpi-ring-svg">
+                <circle cx="34" cy="34" r="28" class="kpi-ring-bg"></circle>
+                <circle cx="34" cy="34" r="28" id="kpiRingArc" class="kpi-ring-fill" stroke-dasharray="175.93" stroke-dashoffset="175.93"></circle>
+              </svg>
+              <span id="kpiRateShort" class="kpi-ring-mini">%0</span>
+            </div>
+            <div>
+              <div id="kpiRateVal" class="kpi-big-val">%0,0</div>
+              <div class="kpi-lbl">Katılım Oranı</div>
+              <div id="kpiTrendDelta" class="kpi-delta">Veri bekleniyor</div>
+            </div>
+          </div>
+
+          <div class="bento-card kpi-box">
+            <div id="kpiVarVal" class="kpi-big-val">0</div>
+            <div class="kpi-lbl">Toplam Var</div>
+            <div id="kpiVarSub" class="kpi-foot-note">0 kayıtlı oturum</div>
+          </div>
+
+          <div class="bento-card kpi-box">
+            <div id="kpiYokVal" class="kpi-big-val text-danger">0</div>
+            <div class="kpi-lbl">Toplam Yok</div>
+            <div id="kpiYokPct" class="kpi-foot-note">Devamsızlık Oranı: %0,0</div>
+          </div>
+
+          <div class="bento-card kpi-box">
+            <div id="kpiIzinHastaVal" class="kpi-big-val">0</div>
+            <div class="kpi-lbl">İzinli / Hasta</div>
+            <div id="kpiIzinHastaSub" class="kpi-foot-note">0 İzinli • 0 Hasta</div>
+          </div>
+        </div>
+
+        <!-- İnteraktif SVG Vektör Grafikler -->
+        <div class="analytics-grid-2">
+          <div class="bento-card chart-bento">
+            <div class="card-head-row">
+              <div>
+                <h3>Vakit / Oturum Bazlı Katılım</h3>
+                <p class="card-sub">Detay görmek için çubukların üzerine dokunun veya gelin</p>
+              </div>
+              <span class="soft-tag">Oran (%)</span>
+            </div>
+            <div id="sessionBarChart" class="svg-chart-host"></div>
+          </div>
+
+          <div class="bento-card chart-bento">
+            <div class="card-head-row">
+              <div>
+                <h3 id="trendChartTitle">Dönem İçi Katılım Eğilimi</h3>
+                <p class="card-sub" id="trendChartSub">Zaman bazlı değişim</p>
+              </div>
+              <span class="soft-tag">Eğilim</span>
+            </div>
+            <div id="trendBarChart" class="svg-chart-host"></div>
+          </div>
+        </div>
+
+        <!-- Grup Karşılaştırma & Dikkat Gerektirenler -->
+        <div class="analytics-grid-3">
+          <div class="bento-card chart-bento">
+            <div class="card-head-row">
+              <h3>Grup Karşılaştırması</h3>
+              <span class="soft-tag">Sıralama</span>
+            </div>
+            <div id="groupCompareList" class="clean-hbar-list"></div>
+          </div>
+
+          <div class="bento-card chart-bento">
+            <div class="card-head-row">
+              <h3>Dikkat Gerektirenler</h3>
+              <span class="soft-tag tag-danger">En Çok Yok</span>
+            </div>
+            <div id="topAbsentList" class="avatar-rank-list"></div>
+          </div>
+
+          <div class="bento-card chart-bento">
+            <div class="card-head-row">
+              <h3>En Düzenli &amp; Hoca Özeti</h3>
+              <span class="soft-tag tag-success">Katılım</span>
+            </div>
+            <div id="topRegularList" class="avatar-rank-list"></div>
+            <div class="mini-divider"></div>
+            <div class="mini-sub-head">Yoklama Alan Hocalar</div>
+            <div id="hocaLogSummaryList" class="compact-hoca-pills"></div>
+          </div>
+        </div>
+
+        <!-- Talebe Bazlı Detay Tablosu -->
+        <div class="bento-card table-bento">
+          <div class="table-head-row">
+            <div>
+              <h3>Talebe Bazlı Detaylı Döküm</h3>
+              <p class="card-sub">Detay takvim ve veli WhatsApp için herhangi bir talebenin ismine dokunun</p>
+            </div>
+            <div class="search-field-wrap table-search-box">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input type="search" id="repTableSearch" placeholder="Tabloda ara..." />
+            </div>
+          </div>
+          <div class="table-scroll">
+            <table class="clean-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Talebe Adı</th>
+                  <th>Nevi</th>
+                  <th>Grup</th>
+                  <th class="num">Var</th>
+                  <th class="num">Yok</th>
+                  <th class="num">İzinli</th>
+                  <th class="num">Hasta</th>
+                  <th class="num" id="repColGecHead">Geç</th>
+                  <th class="num">Katılım %</th>
+                  <th>Son Açıklamalar</th>
+                </tr>
+              </thead>
+              <tbody id="repStudentTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== PANEL 3: YÖNETİCİ PANELİ (2 KOLON + iOS MOBİL) ==================== -->
+      <section id="tabYonetim" class="tab-panel hidden">
+
+        <!-- Kişisel Cihaz Teması (Hoca & Yönetici Herkes Değiştirebilir • %0 Sunucu Yükü) -->
+        <div class="bento-card personal-theme-strip">
+          <div class="pt-left">
+            <strong>Kişisel Cihaz Teması</strong>
+            <span>Sadece bu telefonda / bilgisayarda geçerlidir (%0 sunucu yükü)</span>
+          </div>
+          <div id="deviceThemeSwatches" class="swatch-row">
+            <button type="button" class="swatch-btn active" data-pick-theme="istanbul" title="İstanbul Klasik"><span class="sw-dot sw-istanbul"></span><small>İstanbul</small></button>
+            <button type="button" class="swatch-btn" data-pick-theme="zumrut" title="Süleymaniye Zümrüt"><span class="sw-dot sw-zumrut"></span><small>Zümrüt</small></button>
+            <button type="button" class="swatch-btn" data-pick-theme="gece" title="Gece / Kandil"><span class="sw-dot sw-gece"></span><small>Gece</small></button>
+            <button type="button" class="swatch-btn" data-pick-theme="seher" title="Seher / Şafak"><span class="sw-dot sw-seher"></span><small>Seher</small></button>
+            <button type="button" class="swatch-btn" data-pick-theme="bogaz" title="Kış / Boğaz"><span class="sw-dot sw-bogaz"></span><small>Boğaz</small></button>
+          </div>
+        </div>
+
+        <!-- Yönetici Kilidi (Hoca PIN ile Girildiyse) -->
+        <div id="adminLockCard" class="bento-card admin-lock-card hidden">
+          <div class="lock-emblem">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          </div>
+          <h3>Yönetici Paneli Korumalı</h3>
+          <p>Kurum logosu/arka planı, yoklama türleri, Excel yükleme, hoca–grup eşleştirme ve PIN ayarları için <strong>Yönetici PIN</strong> kodunu giriniz.</p>
+          <div class="admin-unlock-row">
+            <input type="password" inputmode="numeric" maxlength="8" id="adminUnlockPinInput" placeholder="Yönetici PIN (2026)" />
+            <button type="button" id="adminUnlockBtn" class="btn-navy-gold">Kilidi Aç</button>
+          </div>
+          <div id="adminUnlockErr" class="pin-error hidden"></div>
+        </div>
+
+        <!-- Yönetici Çalışma Alanı (Masaüstü: 2 Kolon Sidebar | Mobil: iOS Menü Listesi) -->
+        <div id="adminWorkspace" class="admin-workspace hidden">
+
+          <!-- Mobil Yönetim Ana Menüsü (iOS Settings Stili) -->
+          <div id="adminMobileMenu" class="admin-mobile-menu">
+            <div class="mobile-admin-hero">
+              <div id="mobileAdminLogoBox" class="mobile-admin-logo"></div>
+              <h2 id="mobileAdminSchoolName">Medrese Talebe Yoklama</h2>
+              <p>Yönetici Paneli • Kurumsal Ayarlar</p>
+            </div>
+
+            <div class="bento-card ios-menu-group">
+              <button type="button" class="ios-menu-row" data-atab="branding">
+                <span class="ios-row-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></span>
+                <span class="ios-row-txt"><strong>Kurum &amp; Görünüm</strong><small>Logo, arka plan fotoğrafı, slogan &amp; tema</small></span>
+                <span class="ios-chev">›</span>
+              </button>
+              <button type="button" class="ios-menu-row" data-atab="types">
+                <span class="ios-row-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></span>
+                <span class="ios-row-txt"><strong>Yoklama &amp; Vakitler</strong><small>5/7 Vakit, Ders Yoklaması, Hoca ayarı</small></span>
+                <span class="ios-chev">›</span>
+              </button>
+              <button type="button" class="ios-menu-row" data-atab="excel">
+                <span class="ios-row-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><polyline points="9 15 12 12 15 15"/></svg></span>
+                <span class="ios-row-txt"><strong>Excel ile Talebe Yükle</strong><small>Toplu talebe, nevi, grup &amp; grup hocası</small></span>
+                <span class="ios-chev">›</span>
+              </button>
+              <button type="button" class="ios-menu-row" data-atab="students">
+                <span class="ios-row-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
+                <span class="ios-row-txt"><strong>Talebeler (<span id="mobStuBadge">0</span>)</strong><small>Ana talebe listesi, ekle &amp; yönet</small></span>
+                <span class="ios-chev">›</span>
+              </button>
+              <button type="button" class="ios-menu-row" data-atab="hocas">
+                <span class="ios-row-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>
+                <span class="ios-row-txt"><strong>Hocalar &amp; Gruplar (<span id="mobHocaBadge">0</span>)</strong><small>Seçim kartları ve grup hocası ataması</small></span>
+                <span class="ios-chev">›</span>
+              </button>
+              <button type="button" class="ios-menu-row" data-atab="term">
+                <span class="ios-row-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg></span>
+                <span class="ios-row-txt"><strong>Dönem Sonu &amp; Arşiv</strong><small>Toplu grup yükseltme ve mezun arşivi</small></span>
+                <span class="ios-chev">›</span>
+              </button>
+              <button type="button" class="ios-menu-row" data-atab="audit">
+                <span class="ios-row-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8v4l3 3"/><circle cx="12" cy="12" r="9"/></svg></span>
+                <span class="ios-row-txt"><strong>Düzenleme Geçmişi</strong><small>Kim, ne zaman kayıt ekledi veya düzenledi</small></span>
+                <span class="ios-chev">›</span>
+              </button>
+              <button type="button" class="ios-menu-row" data-atab="settings">
+                <span class="ios-row-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>
+                <span class="ios-row-txt"><strong>Güvenlik, Saat Dilimi &amp; PIN</strong><small>Hoca PIN, Yönetici PIN ve saat ayarı</small></span>
+                <span class="ios-chev">›</span>
+              </button>
+            </div>
+
+            <button type="button" id="mobileQuickAddYoklamaBtn" class="btn-hero-cta" style="margin-top:12px;">
+              <span class="cta-main-line">
+                <span>+ Yeni Yoklama Ekle</span>
+              </span>
+              <span class="cta-sub-line">Ders, Etüt veya yeni yoklama kategorisi oluştur</span>
+            </button>
+          </div>
+
+          <!-- Masaüstü Sol Kenar Çubuğu (Desktop Sidebar) -->
+          <aside class="admin-sidebar bento-card">
+            <div class="sidebar-label">YÖNETİCİ MENÜSÜ</div>
+            <button type="button" class="side-nav-btn active" data-atab="branding">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+              <span>Kurum &amp; Görünüm</span>
+            </button>
+            <button type="button" class="side-nav-btn" data-atab="types">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              <span>Yoklama Türleri</span>
+            </button>
+            <button type="button" class="side-nav-btn" data-atab="excel">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+              <span>Excel ile Yükle</span>
+            </button>
+            <button type="button" class="side-nav-btn" data-atab="students">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+              <span>Talebeler Listesi</span>
+            </button>
+            <button type="button" class="side-nav-btn" data-atab="hocas">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+              <span>Hocalar &amp; Gruplar</span>
+            </button>
+            <button type="button" class="side-nav-btn" data-atab="term">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+              <span>Dönem Sonu &amp; Arşiv</span>
+            </button>
+            <button type="button" class="side-nav-btn" data-atab="audit">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8v4l3 3"/><circle cx="12" cy="12" r="9"/></svg>
+              <span>Düzenleme Geçmişi</span>
+            </button>
+            <button type="button" class="side-nav-btn" data-atab="settings">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              <span>Güvenlik &amp; PIN</span>
+            </button>
+          </aside>
+
+          <!-- Sağ İçerik Alanı (Mobilde alt ekran olarak açılır) -->
+          <div id="adminContentPane" class="admin-content-pane">
+            <!-- Mobil Alt Ekran Geri Dön Çubuğu -->
+            <div class="mobile-sub-back">
+              <button type="button" id="adminSubBackBtn" class="slim-back-btn">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+                <span>Yönetim Menüsü</span>
+              </button>
+            </div>
+
+            <!-- ALT PANEL 1: KURUM KİMLİĞİ & GÖRÜNÜM ÖZELLEŞTİRME -->
+            <div id="atabBranding" class="admin-subpanel">
+              <div class="bento-card">
+                <div class="panel-head-block">
+                  <h3>Kurum Kimliği &amp; Görünüm Özelleştirme</h3>
+                  <p class="card-sub">Yüklediğiniz logo ve arka plan fotoğrafı otomatik sıkıştırılarak Google Sheets'e kaydedilir ve tüm cihazlara yansır.</p>
+                </div>
+
+                <div class="branding-split">
+                  <form id="brandingForm" class="branding-controls">
+                    <div class="upload-pair">
+                      <!-- Logo Yükle -->
+                      <div class="upload-box-card">
+                        <div class="upload-box-head">
+                          <strong>Medrese Logosu</strong>
+                          <button type="button" id="resetLogoBtn" class="link-danger-xs">Varsayılan</button>
+                        </div>
+                        <div class="upload-preview-thumb" id="brandLogoThumb"></div>
+                        <label for="logoUploadInput" class="btn-outline-sm upload-trigger">Logo Yükle (PNG/SVG/JPG)</label>
+                        <input type="file" id="logoUploadInput" accept="image/*" hidden />
+                      </div>
+
+                      <!-- Arka Plan Fotoğrafı Yükle -->
+                      <div class="upload-box-card">
+                        <div class="upload-box-head">
+                          <strong>Arka Plan Fotoğrafı</strong>
+                          <button type="button" id="resetBgBtn" class="link-danger-xs">Kaldır</button>
+                        </div>
+                        <div class="upload-preview-bg" id="brandBgThumb">
+                          <span id="brandBgPlaceholder">Fotoğraf seçilmedi</span>
+                        </div>
+                        <label for="bgUploadInput" class="btn-outline-sm upload-trigger">Fotoğraf Yükle (Giriş &amp; Ana Kart)</label>
+                        <input type="file" id="bgUploadInput" accept="image/*" hidden />
+                      </div>
+                    </div>
+
+                    <div class="form-field">
+                      <div class="slider-head">
+                        <label for="brandBgDimInput">Arka Plan Karartma Oranı</label>
+                        <strong id="brandBgDimVal">%38</strong>
+                      </div>
+                      <input type="range" id="brandBgDimInput" min="0" max="85" value="38" class="modern-slider" />
+                    </div>
+
+                    <div class="form-row-2">
+                      <div class="form-field">
+                        <label for="brandSchoolNameInput">Kurum / Medrese Adı</label>
+                        <input type="text" id="brandSchoolNameInput" required />
+                      </div>
+                      <div class="form-field">
+                        <label for="brandSloganInput">Slogan / Alt Başlık</label>
+                        <input type="text" id="brandSloganInput" placeholder="İlim • Ahlak • İstikamet" />
+                      </div>
+                    </div>
+
+                    <div class="form-row-2">
+                      <div class="form-field">
+                        <label for="brandPatternSelect">Sayfa Arka Plan Deseni</label>
+                        <select id="brandPatternSelect">
+                          <option value="sade">Minimalist Sade (Önerilen)</option>
+                          <option value="iznik">İnce İznik Geometri Deseni</option>
+                          <option value="gradyan">Yumuşak Kurumsal Geçiş</option>
+                        </select>
+                      </div>
+                      <div class="form-field">
+                        <label for="brandExcelFooterInput">Excel Rapor Alt Bilgi / İmza Satırı</label>
+                        <input type="text" id="brandExcelFooterInput" placeholder="Hazırlayan / Onaylayan — Medrese İdaresi" />
+                      </div>
+                    </div>
+
+                    <div class="form-field">
+                      <label>Kurumsal Varsayılan Tema (Yeni Açılan Cihazlar İçin)</label>
+                      <div id="brandThemeSwatches" class="swatch-row">
+                        <button type="button" class="swatch-btn active" data-brand-theme="istanbul"><span class="sw-dot sw-istanbul"></span><small>İstanbul</small></button>
+                        <button type="button" class="swatch-btn" data-brand-theme="zumrut"><span class="sw-dot sw-zumrut"></span><small>Zümrüt</small></button>
+                        <button type="button" class="swatch-btn" data-brand-theme="gece"><span class="sw-dot sw-gece"></span><small>Gece</small></button>
+                        <button type="button" class="swatch-btn" data-brand-theme="seher"><span class="sw-dot sw-seher"></span><small>Seher</small></button>
+                        <button type="button" class="swatch-btn" data-brand-theme="bogaz"><span class="sw-dot sw-bogaz"></span><small>Boğaz</small></button>
+                      </div>
+                    </div>
+
+                    <div class="branding-submit-row">
+                      <button type="submit" class="btn-navy-gold">Değişiklikleri Kaydet</button>
+                    </div>
+                  </form>
+
+                  <!-- Canlı Önizleme (Mini Mobil Ekran) -->
+                  <div class="live-preview-col">
+                    <div class="preview-caption">Canlı Önizleme</div>
+                    <div id="livePhonePreview" class="mini-phone-frame">
+                      <div id="previewBgPhoto" class="mini-phone-bg"></div>
+                      <div id="previewBgOverlay" class="mini-phone-overlay"></div>
+                      <div class="mini-phone-inner">
+                        <div id="previewLogoBox" class="mini-phone-logo"></div>
+                        <strong id="previewSchoolName">MEDRESE TALEBE YOKLAMA</strong>
+                        <span id="previewSlogan">İlim • Ahlak • İstikamet</span>
+                        <div class="mini-phone-dots"><i></i><i></i><i></i><i></i><i></i></div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- ALT PANEL 2: YOKLAMA TÜRLERİ & VAKİTLER -->
+            <div id="atabTypes" class="admin-subpanel hidden">
+              <div class="bento-card">
+                <div class="panel-row-between">
+                  <div>
+                    <h3>Kayıtlı Yoklama Türleri</h3>
+                    <p class="card-sub">Nevi bazlı yoklamaya tek sorumlu hoca atayabilir, Grup bazlı yoklamada grup hocasının otomatik dolmasını sağlayabilirsiniz.</p>
+                  </div>
+                  <button type="button" id="openNewYoklamaModalBtn" class="btn-navy-gold">+ Yeni Yoklama Ekle</button>
+                </div>
+                <div id="adminTypesList" class="admin-types-list"></div>
+              </div>
+            </div>
+
+            <!-- ALT PANEL 3: EXCEL İLE TALEBE & GRUP HOCASI YÜKLE -->
+            <div id="atabExcel" class="admin-subpanel hidden">
+              <div class="bento-card">
+                <div class="panel-row-between">
+                  <div>
+                    <h3>Excel'den Toplu Talebe &amp; Grup Hocası Yükleme</h3>
+                    <p class="card-sub">%100 tarayıcınızda yerel okunur. Ad Soyad, Nevi, Grup ve isteğe bağlı Grup Hocası sütunlarını otomatik algılar.</p>
+                  </div>
+                  <button type="button" id="downloadSampleExcelBtn" class="btn-outline-sm">Örnek Excel Şablonu İndir</button>
+                </div>
+
+                <label for="excelUploadInput" class="modern-dropzone">
+                  <input type="file" id="excelUploadInput" accept=".xlsx,.xls,.csv" hidden />
+                  <div class="dz-icon-wrap">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                  </div>
+                  <div class="dz-title">Excel Dosyasını Seçmek İçin Dokunun (.xlsx / .xls / .csv)</div>
+                  <div class="dz-sub">Sütunlar: <strong>Ad Soyad</strong> • <strong>Nevi</strong> • <strong>Grup</strong> • <strong>Grup Hocası</strong> • <strong>Veli Telefon</strong> (Opsiyonel)</div>
+                </label>
+
+                <div id="excelPreviewArea" class="excel-preview-area hidden">
+                  <div class="excel-preview-bar">
+                    <div id="excelPreviewSummary" class="excel-preview-summary">—</div>
+                    <div class="excel-import-actions">
+                      <select id="excelImportMode">
+                        <option value="merge">Mevcut Listeye Ekle / Güncelle</option>
+                        <option value="replace">Mevcut Talebe Listesini Değiştir</option>
+                      </select>
+                      <button type="button" id="confirmExcelImportBtn" class="btn-navy-gold">Listeyi Kaydet</button>
+                    </div>
+                  </div>
+                  <div class="table-scroll">
+                    <table class="clean-table">
+                      <thead>
+                        <tr><th>#</th><th>Ad Soyad</th><th>Nevi</th><th>Grup</th><th>Grup Hocası</th><th>Veli Tel</th></tr>
+                      </thead>
+                      <tbody id="excelPreviewTbody"></tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- ALT PANEL 4: MASTER TALEBE YÖNETİMİ -->
+            <div id="atabStudents" class="admin-subpanel hidden">
+              <div class="bento-card">
+                <div class="panel-row-between" style="margin-bottom:6px;">
+                  <h3 id="stuFormTitle">Tekli veya Toplu Talebe Ekle</h3>
+                  <button type="button" id="cancelEditStuBtn" class="btn-outline-sm hidden">İptal</button>
+                </div>
+                <form id="addStudentForm" class="inline-form-grid stu-form-5">
+                  <input type="hidden" id="editStuId" />
+                  <input type="text" id="newStuName" placeholder="Talebe Ad Soyad *" required />
+                  <input type="text" id="newStuNevi" list="neviDatalist" placeholder="Nevi (Örn: Hafızlık)" />
+                  <input type="text" id="newStuGrup" list="grupDatalist" placeholder="Grup / Sınıf (Örn: 1. Grup)" />
+                  <input type="text" id="newStuPhone" placeholder="Veli WhatsApp (Örn: 88017...)" />
+                  <button type="submit" id="saveStuSubmitBtn" class="btn-navy-gold">Kaydet</button>
+                </form>
+                <datalist id="neviDatalist"></datalist>
+                <datalist id="grupDatalist"></datalist>
+
+                <details class="bulk-details">
+                  <summary>Hızlı Toplu Yapıştır (Her satıra 1 talebe)</summary>
+                  <div class="bulk-box">
+                    <div class="bulk-meta-row">
+                      <input type="text" id="bulkStuNevi" list="neviDatalist" placeholder="Ortak Nevi (Örn: Hazırlık)" />
+                      <input type="text" id="bulkStuGrup" list="grupDatalist" placeholder="Ortak Grup (Örn: 1. Grup)" />
+                    </div>
+                    <textarea id="bulkStuTextarea" rows="4" placeholder="Ahmet Yılmaz&#10;Ömer Faruk Demir&#10;Mustafa Kaya"></textarea>
+                    <button type="button" id="bulkAddStudentsBtn" class="btn-navy-gold">Toplu Kaydet</button>
+                  </div>
+                </details>
+              </div>
+
+              <div class="bento-card">
+                <div class="table-head-row">
+                  <div>
+                    <h3>Master Talebe Listesi (<span id="adminStuCount">0</span>)</h3>
+                    <p class="card-sub">Tüm yoklama türleri buradaki ana listeden beslenir</p>
+                  </div>
+                  <div class="search-field-wrap table-search-box">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                    <input type="search" id="adminStuSearch" placeholder="Talebe, nevi, grup ara..." />
+                  </div>
+                </div>
+                <div id="adminStudentsList" class="manage-list"></div>
+              </div>
+            </div>
+
+            <!-- ALT PANEL 5: HOCALAR & GRUP EŞLEŞTİRME -->
+            <div id="atabHocas" class="admin-subpanel hidden">
+              <div class="bento-card">
+                <h3 id="hocaFormTitle">Hoca Ekle ve Sorumlu Gruplarını Eşleştir</h3>
+                <p class="card-sub">Bir hocaya sorumlu olduğu grupları atadığınızda, Grup bazlı yoklamalarda o grup seçilince hoca otomatik olarak <strong>Yoklamayı Alan</strong> olur.</p>
+                <form id="addHocaForm" class="hoca-edit-form">
+                  <input type="hidden" id="editHocaId" />
+                  <div class="inline-form-grid hoca-form">
+                    <input type="text" id="newHocaName" placeholder="Hoca Adı (Örn: Yusuf Hoca) *" required />
+                    <input type="text" id="newHocaRole" placeholder="Görev / Not (Örn: Hafızlık Hocası)" />
+                    <input type="text" id="newHocaGroupsInput" list="grupDatalist" placeholder="Sorumlu Gruplar (1. Grup, A Sınıfı)" />
+                  </div>
+                  <div id="hocaGroupQuickChecks" class="checks-wrap"></div>
+                  <div class="hoca-form-actions">
+                    <button type="button" id="cancelEditHocaBtn" class="btn-outline-sm hidden">İptal</button>
+                    <button type="submit" id="saveHocaSubmitBtn" class="btn-navy-gold">Hoca Kaydet</button>
+                  </div>
+                </form>
+              </div>
+
+              <div class="bento-card">
+                <h3>Kayıtlı Hocalar (<span id="adminHocaCount">0</span>)</h3>
+                <div id="adminHocasList" class="manage-list"></div>
+              </div>
+            </div>
+
+            <!-- ALT PANEL 6: DÖNEM SONU & MEZUN ARŞİVİ -->
+            <div id="atabTerm" class="admin-subpanel hidden">
+              <div class="bento-card" style="margin-bottom:14px;">
+                <div class="panel-head-block">
+                  <h3>Toplu Grup / Nevi Yükseltme (Yeni Eğitim Dönemi)</h3>
+                  <p class="card-sub">Aktif talebeleri tek seferde bir üst gruba veya yeni bir neviye taşıyın. Geçmiş yılların yoklama kayıtları bozulmaz.</p>
+                </div>
+                <form id="promoteGroupForm" class="settings-form" style="margin-top:8px;">
+                  <div class="form-row-2">
+                    <div class="form-field">
+                      <label for="promFromGrup">Kaynak Grup (Mevcut)</label>
+                      <select id="promFromGrup"></select>
+                    </div>
+                    <div class="form-field">
+                      <label for="promToGrup">Hedef Grup (Yeni Grup Adı)</label>
+                      <input type="text" id="promToGrup" list="grupDatalist" placeholder="Örn: 2. Grup" />
+                    </div>
+                  </div>
+                  <div class="form-row-2">
+                    <div class="form-field">
+                      <label for="promFromNevi">Kaynak Nevi (İsteğe Bağlı)</label>
+                      <select id="promFromNevi"></select>
+                    </div>
+                    <div class="form-field">
+                      <label for="promToNevi">Hedef Nevi (Değiştirmek İsterseniz)</label>
+                      <input type="text" id="promToNevi" list="neviDatalist" placeholder="Boş bırakılırsa aynı kalır" />
+                    </div>
+                  </div>
+                  <div class="panel-row-between" style="margin-bottom:0;">
+                    <span id="promPreviewCount" class="card-sub" style="font-weight:700;">—</span>
+                    <button type="submit" class="btn-navy-gold">Seçili Grubu Yükselt / Taşı</button>
+                  </div>
+                </form>
+              </div>
+
+              <div class="bento-card">
+                <div class="panel-row-between">
+                  <div>
+                    <h3>Mezun / Ayrılan Talebe Arşivi (<span id="archivedCountBadge">0</span>)</h3>
+                    <p class="card-sub">Arşivlenen talebeler günlük yoklama listesinde görünmez, ancak geçmiş Aylık ve Yıllık raporlarda tüm kayıtları eksiksiz korunur.</p>
+                  </div>
+                </div>
+                <div id="archivedStudentsList" class="manage-list"></div>
+              </div>
+            </div>
+
+            <!-- ALT PANEL 7: DÜZENLEME GEÇMİŞİ (DENETİM KAYDI) -->
+            <div id="atabAudit" class="admin-subpanel hidden">
+              <div class="bento-card">
+                <div class="table-head-row">
+                  <div>
+                    <h3>Düzenleme Geçmişi (Denetim Kaydı)</h3>
+                    <p class="card-sub">Hangi hocanın, ne zaman yeni kayıt eklediği veya geçmiş bir tarihi düzenlediği burada otomatik izlenir.</p>
+                  </div>
+                  <div class="audit-toolbar">
+                    <div class="search-field-wrap" style="max-width:210px;">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                      <input type="search" id="auditSearchInput" placeholder="Hoca, tarih, vakit ara..." />
+                    </div>
+                    <button type="button" id="auditRefreshBtn" class="btn-outline-sm">Yenile</button>
+                  </div>
+                </div>
+                <div id="auditLogList" class="audit-list"></div>
+              </div>
+            </div>
+
+            <!-- ALT PANEL 8: GÜVENLİK, SAAT DİLİMİ & PIN -->
+            <div id="atabSettings" class="admin-subpanel hidden">
+              <div class="bento-card">
+                <h3>Güvenlik, Saat Dilimi &amp; PIN Ayarları</h3>
+                <p class="card-sub">Hoca PIN (yoklama ve raporlar) ve Yönetici PIN (tam yetki) kodlarını buradan güvenle değiştirebilirsiniz.</p>
+                <form id="settingsForm" class="settings-form">
+                  <div class="form-field">
+                    <label for="setTimezoneSelect">Otomatik Tarih &amp; Vakit Saat Dilimi</label>
+                    <select id="setTimezoneSelect">
+                      <option value="Asia/Dhaka">Bangladeş Saati (Asia/Dhaka • UTC+6)</option>
+                      <option value="Europe/Istanbul">Türkiye Saati (Europe/Istanbul • UTC+3)</option>
+                    </select>
+                  </div>
+                  <div class="form-row-2">
+                    <div class="form-field">
+                      <label for="setHocaPinInput">Yeni Hoca PIN (Değiştirmek istemiyorsanız boş bırakın)</label>
+                      <input type="password" inputmode="numeric" maxlength="8" id="setHocaPinInput" placeholder="En az 4 hane" />
+                    </div>
+                    <div class="form-field">
+                      <label for="setAdminPinInput">Yeni Yönetici PIN (Değiştirmek istemiyorsanız boş bırakın)</label>
+                      <input type="password" inputmode="numeric" maxlength="8" id="setAdminPinInput" placeholder="En az 4 hane" />
+                    </div>
+                  </div>
+                  <div>
+                    <button type="submit" class="btn-navy-gold">Ayarları Kaydet</button>
+                  </div>
+                </form>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Buzlu Cam Yüzen Alt Navigasyon (Mobil 4 Sekme) -->
+    <nav class="floating-glass-nav" aria-label="Alt Menü">
+      <button type="button" class="fnav-btn active" data-tab="home">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/></svg>
+        <span>Ana Sayfa</span>
+      </button>
+      <button type="button" class="fnav-btn" data-tab="yoklama">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M9 12l2 2 4-4"/><path d="M8 2v4M16 2v4"/></svg>
+        <span>Yoklama</span>
+      </button>
+      <button type="button" class="fnav-btn" data-tab="raporlar">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        <span>Raporlar</span>
+      </button>
+      <button type="button" class="fnav-btn" data-tab="yonetim">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span>Yönetim</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- ==================== BOTTOM SHEET: HOCA SEÇİM PENCERESİ ==================== -->
+  <div id="hocaPickerSheet" class="sheet-overlay hidden" role="dialog" aria-modal="true">
+    <div class="bottom-sheet-card">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header-center">
+        <h3 id="hocaSheetTitle">Yoklamayı Kim Alıyor?</h3>
+        <p id="hocaSheetSub">Devam etmek için bir hoca seçiniz</p>
+      </div>
+      <div id="hocaCardsGrid" class="sheet-cards-grid"></div>
+      <div class="sheet-custom-wrap">
+        <button type="button" id="toggleCustomHocaBtn" class="btn-text-link">+ Farklı Hoca Yaz</button>
+        <div id="customHocaInputRow" class="custom-hoca-row hidden">
+          <input type="text" id="quickHocaNameInput" placeholder="Hoca adını yazınız (Örn: Ahmet Hoca)" />
+          <button type="button" id="quickHocaProceedBtn" class="btn-navy-gold">Devam Et</button>
+        </div>
+      </div>
+      <button type="button" id="closeHocaSheetBtn" class="sheet-cancel-btn">İptal</button>
+    </div>
+  </div>
+
+  <!-- ==================== BOTTOM SHEET: GRUP SEÇİM PENCERESİ ==================== -->
+  <div id="groupPickerSheet" class="sheet-overlay hidden" role="dialog" aria-modal="true">
+    <div class="bottom-sheet-card">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header-center">
+        <h3 id="groupSheetTitle">Yoklama Alınacak Grubu Seçiniz</h3>
+        <p id="groupSheetSub">Seçilen grubun sorumlu hocası otomatik olarak Yoklamayı Alan olur</p>
+      </div>
+      <div id="groupCardsGrid" class="sheet-cards-grid"></div>
+      <button type="button" id="closeGroupSheetBtn" class="sheet-cancel-btn">İptal</button>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: KAYIT ONAYI & WHATSAPP ÖZETİ ==================== -->
+  <div id="waConfirmModal" class="sheet-overlay hidden" role="dialog" aria-modal="true">
+    <div class="bottom-sheet-card wa-sheet">
+      <div class="sheet-handle"></div>
+      <div class="wa-confirm-hero">
+        <div class="wa-check-circle">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        </div>
+        <div>
+          <strong id="waConfirmTitle">Yoklama Kaydedildi</strong>
+          <span id="waConfirmMeta">—</span>
+        </div>
+      </div>
+
+      <div class="wa-btn-stack">
+        <button type="button" id="shareWaBtn" class="btn-wa-solid">WhatsApp ile Paylaş</button>
+        <button type="button" id="copyWaBtn" class="btn-outline-full">Özeti Kopyala</button>
+      </div>
+
+      <div class="wa-preview-label">Paylaşım Önizlemesi</div>
+      <pre id="waPreviewBox" class="wa-preview-box"></pre>
+
+      <div class="wa-foot-btns">
+        <button type="button" id="waStayBtn" class="btn-outline-sm">Listede Kal</button>
+        <button type="button" id="waGoHomeBtn" class="btn-navy-gold">Ana Sayfaya Dön</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: YOKLAMA EKLE / DÜZENLE ==================== -->
+  <div id="yoklamaModal" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="yoklamaModalTitle">Yeni Yoklama Türü Ekle</h3>
+        <button type="button" class="modal-close-btn" id="closeYoklamaModalBtn">✕</button>
+      </div>
+      <form id="yoklamaTypeForm" class="modal-body">
+        <input type="hidden" id="ytEditId" />
+        <div class="form-row-2">
+          <div class="form-field">
+            <label for="ytNameInput">Yoklama Adı *</label>
+            <input type="text" id="ytNameInput" placeholder="Örn: Ders Yoklaması, Etüt" required />
+          </div>
+          <div class="form-field">
+            <label for="ytIconSelect">Kategori İkonu</label>
+            <select id="ytIconSelect">
+              <option value="book">Ders / Kitap</option>
+              <option value="moon">Namaz / Hilal</option>
+              <option value="clock">Etüt / Saat</option>
+              <option value="home">Yatakhane / Bina</option>
+              <option value="users">Grup / Topluluk</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label for="ytSessionsInput">Vakitler / Oturumlar (Virgülle ayırınız) *</label>
+          <input type="text" id="ytSessionsInput" placeholder="1. Ders, 2. Ders, 3. Ders" required />
+          <small class="field-hint">Sonradan dilediğiniz kadar yeni vakit veya oturum ekleyebilirsiniz.</small>
+        </div>
+
+        <div class="form-field">
+          <label for="ytTargetModeSelect">Hangi Talebeler Dahil Edilsin?</label>
+          <select id="ytTargetModeSelect">
+            <option value="all">Tüm Talebeler (Örn: Namaz Yoklaması)</option>
+            <option value="nevi">Belirli Nevi'ler (Tek Sorumlu Hoca Seçimi)</option>
+            <option value="grup">Belirli Grup / Sınıflar (Otomatik Grup Hocası)</option>
+          </select>
+          <div id="ytTargetChecksBox" class="checks-wrap hidden"></div>
+        </div>
+
+        <!-- NEVİ: TEK HOCA SEÇİMİ -->
+        <div id="ytNeviHocaBox" class="form-field nevi-hoca-box hidden">
+          <label>Bu Nevi Yoklamasını Alacak Hoca (Yalnızca 1 Hoca Seçilebilir)</label>
+          <small class="field-hint">Seçilen hoca yoklama açıldığında otomatik olarak Yoklamayı Alan olur (gerekirse vekil değiştirilebilir).</small>
+          <div id="ytNeviHocaRadios" class="radio-cards-wrap"></div>
+        </div>
+
+        <!-- GRUP: OTOMATİK GRUP HOCASI BİLGİSİ -->
+        <div id="ytGrupAutoHocaInfo" class="subtle-info-banner hidden" style="margin:0;">
+          <strong>Otomatik Grup Hocası:</strong> Seçilen grupların sorumlu hocaları yoklama açıldığında otomatik olarak Yoklamayı Alan kısmına yazılır.
+        </div>
+
+        <div class="form-field">
+          <label>Aktif Günler</label>
+          <div id="ytActiveDaysChecks" class="days-check-row">
+            <label class="day-chk"><input type="checkbox" value="1" checked /><span>Pzt</span></label>
+            <label class="day-chk"><input type="checkbox" value="2" checked /><span>Sal</span></label>
+            <label class="day-chk"><input type="checkbox" value="3" checked /><span>Çar</span></label>
+            <label class="day-chk"><input type="checkbox" value="4" checked /><span>Per</span></label>
+            <label class="day-chk"><input type="checkbox" value="5" checked /><span>Cum</span></label>
+            <label class="day-chk"><input type="checkbox" value="6" checked /><span>Cmt</span></label>
+            <label class="day-chk"><input type="checkbox" value="0" checked /><span>Paz</span></label>
+          </div>
+        </div>
+
+        <label id="ytRequireHocaWrap" class="ios-switch-row">
+          <div>
+            <strong>Hoca Seçim Kartları Aktif Olsun</strong>
+            <small>Yoklamaya başlamadan önce hocanın kendi kartını seçmesi istenir</small>
+          </div>
+          <span class="ios-switch">
+            <input type="checkbox" id="ytRequireHocaCheck" checked />
+            <span class="ios-slider"></span>
+          </span>
+        </label>
+
+        <label class="ios-switch-row">
+          <div>
+            <strong>"Geç Kaldı" (5. Durum) Aktif Olsun</strong>
+            <small>Özellikle Sabah namazı veya Ders yoklamasında geç kalanları ayrı takip etmek için</small>
+          </div>
+          <span class="ios-switch">
+            <input type="checkbox" id="ytAllowLateCheck" />
+            <span class="ios-slider"></span>
+          </span>
+        </label>
+
+        <div class="modal-foot">
+          <button type="button" class="btn-outline-sm" id="cancelYoklamaModalBtn">Vazgeç</button>
+          <button type="submit" class="btn-navy-gold">Kaydet</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: HIZLI VAKİT EKLE ==================== -->
+  <div id="vakitModal" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="modal-card modal-sm">
+      <div class="modal-head">
+        <h3>Yeni Vakit / Oturum Ekle</h3>
+        <button type="button" class="modal-close-btn" id="closeVakitModalBtn">✕</button>
+      </div>
+      <form id="addVakitForm" class="modal-body">
+        <p id="vakitModalDesc" class="card-sub">Aktif yoklamaya yeni bir vakit veya ek oturum ekleyin.</p>
+        <div class="form-field">
+          <label for="newVakitNameInput">Vakit / Oturum Adı *</label>
+          <input type="text" id="newVakitNameInput" placeholder="Örn: Teheccüd veya Kuşluk" required />
+        </div>
+        <div class="quick-vakit-presets">
+          <button type="button" class="preset-chip" data-preset="Teheccüd">+ Teheccüd</button>
+          <button type="button" class="preset-chip" data-preset="İşrak">+ İşrak</button>
+          <button type="button" class="preset-chip" data-preset="Kuşluk">+ Kuşluk</button>
+          <button type="button" class="preset-chip" data-preset="Evvabin">+ Evvabin</button>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn-outline-sm" id="cancelVakitModalBtn">Vazgeç</button>
+          <button type="submit" class="btn-navy-gold">Vakit Ekle</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: TALEBE DETAY KARTI & AYLIK TAKVİM ==================== -->
+  <div id="studentDetailModal" class="sheet-overlay hidden" role="dialog" aria-modal="true">
+    <div class="bottom-sheet-card sd-modal-card">
+      <div class="sheet-handle"></div>
+      <div class="sd-header-row">
+        <div class="sd-identity">
+          <span id="sdAvatar" class="sheet-avatar">AK</span>
+          <div>
+            <h3 id="sdName">—</h3>
+            <div id="sdMeta" class="card-sub">—</div>
+          </div>
+        </div>
+        <button type="button" class="modal-close-btn" id="closeStudentDetailBtn">✕</button>
+      </div>
+
+      <div id="sdStatsGrid" class="sd-stats-grid"></div>
+
+      <div class="sd-cal-card">
+        <div class="sd-cal-head">
+          <button type="button" id="sdPrevMonthBtn" class="mini-sq-btn" aria-label="Önceki Ay">◀</button>
+          <strong id="sdMonthTitle">Aralık 2026</strong>
+          <button type="button" id="sdNextMonthBtn" class="mini-sq-btn" aria-label="Sonraki Ay">▶</button>
+        </div>
+        <div class="sd-cal-weekdays">
+          <span>Pzt</span><span>Sal</span><span>Çar</span><span>Per</span><span>Cum</span><span>Cmt</span><span>Paz</span>
+        </div>
+        <div id="sdCalendarGrid" class="sd-cal-grid"></div>
+        <div class="sd-cal-legend">
+          <span><i class="lg-dot is-v"></i>Tam Katılım</span>
+          <span><i class="lg-dot is-y"></i>Yok Var</span>
+          <span><i class="lg-dot is-i"></i>İzinli/Hasta</span>
+          <span><i class="lg-dot is-g"></i>Geç</span>
+        </div>
+        <div id="sdDayBreakdown" class="sd-day-detail hidden"></div>
+      </div>
+
+      <div class="sd-notes-section">
+        <div class="mini-sub-head">Açıklama &amp; Devamsızlık Geçmişi</div>
+        <div id="sdNotesList" class="sd-notes-list"></div>
+      </div>
+
+      <div class="sd-parent-bar">
+        <div id="sdVeliPhoneMeta" class="card-sub" style="margin-bottom:8px;">Veli Telefonu: Kayıtlı değil</div>
+        <div class="sd-parent-btns">
+          <button type="button" id="sdWhatsappParentBtn" class="btn-wa-solid">Veliye WhatsApp Gönder</button>
+          <button type="button" id="sdCopyParentMsgBtn" class="btn-outline-sm">Mesajı Kopyala</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- İnteraktif Grafik Tooltip -->
+  <div id="chartTooltip" class="chart-tooltip hidden"></div>
+
+  <!-- Toast & Loading -->
+  <div id="toastEl" class="toast hidden" role="status" aria-live="polite"></div>
+  <div id="loadingOverlay" class="loading-overlay hidden">
+    <div class="loading-box">
+      <div class="spinner"></div>
+      <div id="loadingText">Yükleniyor...</div>
+    </div>
+  </div>
+
+  <script src="app.js?v=ty4"></script>
+</body>
+</html>
