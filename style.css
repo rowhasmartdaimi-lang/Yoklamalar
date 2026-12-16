@@ -1,5 +1,5 @@
 /* ==========================================================================
-   TALEBE YOKLAMA ONLINE SİSTEMİ — style.css (v=ty6 / v2.2 Modern İstanbul Glass & Bento Bento Zen Premium)
+   TALEBE YOKLAMA ONLINE SİSTEMİ — style.css (v=ty8 / v2.4 Modern Cam & Canlı Mevsim Temaları Modern İstanbul Glass & Bento Bento Zen Premium)
    Apple / Linear / Modern İstanbul Estetiği • 5 Tema • %0 Emoji • 60fps
    ========================================================================== */
 
@@ -1977,4 +1977,594 @@ body[data-theme="gece"] .kpi-grad-slate { background: linear-gradient(145deg, #1
     align-items: center;
     justify-content: space-between;
   }
+}
+/* ==========================================================================
+   v2.4 (ty8) MODERN CAM & CANLI ATMOSFERİK MEVSİM TASARIMI (DİORAMASIZ)
+   Saf Mesh Gradyan • Selçuklu Geometrik Işık • Canlı Kart Süslemeleri • 60fps
+   ========================================================================== */
+
+/* 1. TAM EKRAN HAFİF ATMOSFERİK YAĞIŞ CANVAS'I */
+.season-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 860;
+  opacity: 0.9;
+  transition: opacity 0.35s ease;
+}
+body.on-work-panel .season-canvas {
+  opacity: 0.42;
+}
+body[data-season="photo"] .season-canvas,
+body[data-season-level="hafif"] .season-canvas,
+body[data-season-level="sade"] .season-canvas {
+  display: none !important;
+}
+
+/* 2. MEVSİME ÖZEL SAYFA ZEMİNİ, KART TONU & BUTON PALETİ */
+body[data-season="kis"]:not([data-theme="gece"]) {
+  --bg: #edf4fa;
+  --surface-soft: #eef5fb;
+  --season-dot: #38bdf8;
+  --season-cta: linear-gradient(135deg, #1b4f7a 0%, #103252 55%, #0a2038 100%);
+  --season-cta-bd: rgba(186, 230, 253, 0.7);
+  --season-card-bd: rgba(147, 197, 253, 0.42);
+  --season-mesh: radial-gradient(circle at 86% 24%, rgba(125, 211, 252, 0.48) 0%, transparent 50%),
+                 radial-gradient(circle at 18% 82%, rgba(30, 64, 114, 0.55) 0%, transparent 54%),
+                 linear-gradient(125deg, #091b2e 0%, #102e4d 52%, #1d5580 100%);
+}
+body[data-season="kis"][data-theme="gece"] {
+  --season-dot: #38bdf8;
+  --season-cta: linear-gradient(135deg, #1e4f7a 0%, #133152 100%);
+  --season-cta-bd: rgba(125, 211, 252, 0.55);
+  --season-card-bd: rgba(125, 211, 252, 0.24);
+  --season-mesh: radial-gradient(circle at 86% 24%, rgba(56, 189, 248, 0.36) 0%, transparent 52%),
+                 linear-gradient(125deg, #071324 0%, #0e2642 54%, #184369 100%);
+}
+
+body[data-season="ilkbahar"]:not([data-theme="gece"]) {
+  --bg: #eff7f3;
+  --surface-soft: #eef6f1;
+  --season-dot: #f472b6;
+  --season-cta: linear-gradient(135deg, #146350 0%, #0d453b 54%, #0b2d3b 100%);
+  --season-cta-bd: rgba(249, 168, 212, 0.6);
+  --season-card-bd: rgba(110, 231, 183, 0.45);
+  --season-mesh: radial-gradient(circle at 88% 72%, rgba(244, 114, 182, 0.45) 0%, transparent 52%),
+                 radial-gradient(circle at 75% 18%, rgba(110, 231, 183, 0.35) 0%, transparent 48%),
+                 linear-gradient(125deg, #0a3c32 0%, #145b4f 52%, #2f7d72 100%);
+}
+body[data-season="ilkbahar"][data-theme="gece"] {
+  --season-dot: #f472b6;
+  --season-cta: linear-gradient(135deg, #176250 0%, #0d3c34 100%);
+  --season-cta-bd: rgba(249, 168, 212, 0.45);
+  --season-card-bd: rgba(52, 211, 153, 0.24);
+  --season-mesh: radial-gradient(circle at 88% 72%, rgba(244, 114, 182, 0.32) 0%, transparent 52%),
+                 linear-gradient(125deg, #072822 0%, #0f443a 55%, #1d5d56 100%);
+}
+
+body[data-season="yaz"]:not([data-theme="gece"]) {
+  --bg: #fbf6ec;
+  --surface-soft: #f7f0e2;
+  --season-dot: #f59e0b;
+  --season-cta: linear-gradient(135deg, #1a446c 0%, #0f2942 56%, #091b2e 100%);
+  --season-cta-bd: rgba(245, 194, 86, 0.82);
+  --season-card-bd: rgba(217, 165, 65, 0.42);
+  --season-mesh: radial-gradient(circle at 90% 18%, rgba(253, 224, 128, 0.62) 0%, transparent 48%),
+                 radial-gradient(circle at 76% 78%, rgba(217, 119, 6, 0.44) 0%, transparent 52%),
+                 linear-gradient(125deg, #0b223a 0%, #143658 48%, #9a6d1c 100%);
+}
+body[data-season="yaz"][data-theme="gece"] {
+  --season-dot: #fbbf24;
+  --season-cta: linear-gradient(135deg, #1c446c 0%, #0e243b 100%);
+  --season-cta-bd: rgba(245, 194, 86, 0.65);
+  --season-card-bd: rgba(229, 183, 77, 0.28);
+  --season-mesh: radial-gradient(circle at 90% 18%, rgba(251, 191, 36, 0.42) 0%, transparent 48%),
+                 linear-gradient(125deg, #08182a 0%, #102a46 54%, #694914 100%);
+}
+
+body[data-season="sonbahar"]:not([data-theme="gece"]) {
+  --bg: #f9f2e8;
+  --surface-soft: #f5ebe0;
+  --season-dot: #ea580c;
+  --season-cta: linear-gradient(135deg, #9a4a1c 0%, #6d3112 56%, #3f1d0d 100%);
+  --season-cta-bd: rgba(251, 191, 36, 0.68);
+  --season-card-bd: rgba(234, 88, 12, 0.28);
+  --season-mesh: radial-gradient(circle at 86% 68%, rgba(234, 88, 12, 0.52) 0%, transparent 52%),
+                 radial-gradient(circle at 74% 16%, rgba(245, 158, 11, 0.36) 0%, transparent 46%),
+                 linear-gradient(125deg, #0f1b2d 0%, #4b2416 54%, #9c4616 100%);
+}
+body[data-season="sonbahar"][data-theme="gece"] {
+  --season-dot: #f97316;
+  --season-cta: linear-gradient(135deg, #8c4118 0%, #52240e 100%);
+  --season-cta-bd: rgba(251, 146, 60, 0.55);
+  --season-card-bd: rgba(249, 115, 22, 0.25);
+  --season-mesh: radial-gradient(circle at 86% 68%, rgba(234, 88, 12, 0.38) 0%, transparent 52%),
+                 linear-gradient(125deg, #0b1320 0%, #3a1b12 56%, #753411 100%);
+}
+
+body[data-season="photo"] {
+  --season-dot: #c99738;
+}
+
+/* Yaz Güneş Işığı Yumuşak Köşe Parıltısı */
+body[data-season="yaz"]:not([data-season-level="sade"]):not([data-theme="gece"]) {
+  background-image: radial-gradient(circle at 95% 0%, rgba(253, 224, 128, 0.35) 0%, transparent 44%),
+                    linear-gradient(135deg, transparent 58%, rgba(251, 191, 36, 0.08) 100%);
+  background-attachment: fixed;
+}
+
+/* 3. MODERN CAM & ATMOSFERİK HERO BANNER (DİORAMASIZ • YATAY EDİTORYAL) */
+.home-identity-card.hero-modern-v24 {
+  position: relative;
+  overflow: visible;
+  text-align: left;
+  padding: 22px 22px 20px;
+  border-radius: 26px;
+  background: var(--season-mesh, linear-gradient(135deg, var(--primary-deep) 0%, var(--primary) 65%, var(--primary-light) 100%));
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  box-shadow: 0 14px 36px rgba(15, 41, 66, 0.16);
+}
+.hero-bg-stage {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+.hero-modern-v24 .identity-bg-photo {
+  position: absolute; inset: 0;
+  background-size: cover; background-position: center;
+  transform: scale(1.06);
+  filter: blur(var(--hero-blur, 3px));
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+.hero-modern-v24.has-bg-photo .identity-bg-photo { opacity: 1; }
+.hero-modern-v24 .identity-bg-overlay {
+  position: absolute; inset: 0;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+.hero-modern-v24.has-bg-photo .identity-bg-overlay { opacity: 1; }
+
+.hero-geo-watermark {
+  position: absolute;
+  top: -26px;
+  right: -18px;
+  width: 230px;
+  height: 230px;
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20220%20220%22%20fill=%22none%22%3E%20%3Cg%20stroke=%22#ffffff%22%20stroke-opacity=%220.18%22%20stroke-width=%221.1%22%3E%20%3Crect%20x=%2246%22%20y=%2246%22%20width=%22128%22%20height=%22128%22%20rx=%224%22/%3E%20%3Crect%20x=%2246%22%20y=%2246%22%20width=%22128%22%20height=%22128%22%20rx=%224%22%20transform=%22rotate(45%20110%20110)%22/%3E%20%3Ccircle%20cx=%22110%22%20cy=%22110%22%20r=%2288%22%20stroke-opacity=%220.11%22/%3E%20%3Ccircle%20cx=%22110%22%20cy=%22110%22%20r=%2254%22%20stroke-opacity=%220.14%22/%3E%20%3Cpolygon%20points=%22110,28%20128,74%20176,74%20138,104%20152,152%20110,124%2068,152%2082,104%2044,74%2092,74%22%20stroke-opacity=%220.12%22/%3E%20%3Crect%20x=%2274%22%20y=%2274%22%20width=%2272%22%20height=%2272%22%20transform=%22rotate(22.5%20110%20110)%22%20stroke-opacity=%220.1%22/%3E%20%3Crect%20x=%2274%22%20y=%2274%22%20width=%2272%22%20height=%2272%22%20transform=%22rotate(67.5%20110%20110)%22%20stroke-opacity=%220.1%22/%3E%20%3C/g%3E%20%3C/svg%3E");
+  background-size: contain;
+  background-repeat: no-repeat;
+  opacity: 0.92;
+  pointer-events: none;
+}
+.hero-light-flare {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 42%, rgba(255, 255, 255, 0.11) 66%, transparent 82%);
+  pointer-events: none;
+}
+body[data-season="yaz"] .hero-light-flare {
+  background: linear-gradient(125deg, transparent 36%, rgba(254, 240, 138, 0.24) 64%, rgba(255, 255, 255, 0.14) 76%, transparent 90%);
+}
+
+.hero-editorial-content {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+.hero-editorial-head {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+.hero-modern-v24 .hero-logo-halo {
+  margin-bottom: 0;
+  flex-shrink: 0;
+  padding: 4px;
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.13);
+  border: 1px solid rgba(246, 223, 152, 0.48);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25), 0 0 24px rgba(201, 151, 56, 0.16);
+}
+.hero-modern-v24 .home-logo-medallion {
+  width: 62px;
+  height: 62px;
+  border-radius: 18px;
+}
+.hero-title-stack { min-width: 0; flex: 1; }
+.hero-modern-v24 .home-school-title {
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: #ffffff;
+  letter-spacing: 0.02em;
+  line-height: 1.18;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.24);
+}
+.hero-modern-v24 .home-slogan-line {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: rgba(246, 223, 152, 0.94);
+  margin-top: 4px;
+}
+.hero-modern-v24 .hero-glass-pills {
+  margin-top: 0;
+  justify-content: flex-start;
+  gap: 7px;
+}
+.hero-glass-pill.is-season-btn {
+  cursor: pointer;
+  transition: background 0.14s ease, border-color 0.14s ease, transform 0.08s ease;
+}
+.hero-glass-pill.is-season-btn:hover {
+  background: rgba(9, 27, 46, 0.62);
+  border-color: rgba(246, 223, 152, 0.55);
+}
+.hero-glass-pill.is-season-btn:active { transform: scale(0.96); }
+.season-pill-ico {
+  display: inline-flex;
+  align-items: center;
+  color: var(--season-dot, #f6df98);
+}
+.season-hdr-btn.is-active {
+  border-color: var(--gold);
+  background: var(--gold-soft);
+  color: var(--text-strong);
+}
+
+/* PIN, Yoklama & Raporlar Başlıkları Aynı Saf Mesh + Geometrik Işıkla Bütünleşir */
+body:not([data-season="photo"]) .pin-screen {
+  background: var(--season-mesh);
+}
+body:not([data-season="photo"]) .panel-hero-strip {
+  background: var(--season-mesh);
+}
+body:not([data-season="photo"]) .panel-hero-strip::after {
+  content: "";
+  position: absolute;
+  top: -34px;
+  right: -12px;
+  width: 170px;
+  height: 170px;
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20220%20220%22%20fill=%22none%22%3E%20%3Cg%20stroke=%22#ffffff%22%20stroke-opacity=%220.18%22%20stroke-width=%221.1%22%3E%20%3Crect%20x=%2246%22%20y=%2246%22%20width=%22128%22%20height=%22128%22%20rx=%224%22/%3E%20%3Crect%20x=%2246%22%20y=%2246%22%20width=%22128%22%20height=%22128%22%20rx=%224%22%20transform=%22rotate(45%20110%20110)%22/%3E%20%3Ccircle%20cx=%22110%22%20cy=%22110%22%20r=%2288%22%20stroke-opacity=%220.11%22/%3E%20%3Ccircle%20cx=%22110%22%20cy=%22110%22%20r=%2254%22%20stroke-opacity=%220.14%22/%3E%20%3Cpolygon%20points=%22110,28%20128,74%20176,74%20138,104%20152,152%20110,124%2068,152%2082,104%2044,74%2092,74%22%20stroke-opacity=%220.12%22/%3E%20%3Crect%20x=%2274%22%20y=%2274%22%20width=%2272%22%20height=%2272%22%20transform=%22rotate(22.5%20110%20110)%22%20stroke-opacity=%220.1%22/%3E%20%3Crect%20x=%2274%22%20y=%2274%22%20width=%2272%22%20height=%2272%22%20transform=%22rotate(67.5%20110%20110)%22%20stroke-opacity=%220.1%22/%3E%20%3C/g%3E%20%3C/svg%3E");
+  background-size: contain;
+  background-repeat: no-repeat;
+  opacity: 0.65;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Mevsime Göre Dinamik CTA Buton Rengi */
+body:not([data-season="photo"]) .btn-hero-cta-v22 {
+  position: relative;
+  overflow: visible;
+  background: var(--season-cta, var(--primary));
+  border-color: var(--season-cta-bd, rgba(231, 210, 162, 0.65));
+}
+body:not([data-season="photo"]):not([data-season-level="sade"]) .bento-card:not(.hero-modern-v24) {
+  border-color: var(--season-card-bd, var(--border));
+}
+
+/* 4. CANLI KART ÜSTÜ MEVSİM SÜSLEMELERİ (CANLI & HAFİF MODLARINDA AKTİF) */
+body:not([data-season="photo"]):not([data-season-level="sade"]) .smart-action-card,
+body:not([data-season="photo"]):not([data-season-level="sade"]) .critical-alert-card,
+body:not([data-season="photo"]):not([data-season-level="sade"]) .att-session-card,
+body:not([data-season="photo"]):not([data-season-level="sade"]) .report-filter-strip,
+body:not([data-season="photo"]):not([data-season-level="sade"]) .kpi-ring-card,
+body:not([data-season="photo"]):not([data-season-level="sade"]) .vp-pill.is-current,
+body:not([data-season="photo"]):not([data-season-level="sade"]) .session-tab.active {
+  position: relative;
+  overflow: visible;
+}
+
+/* --- KIŞ (KAR ÖRTÜSÜ & BUZ KRİSTALLERİ) --- */
+body[data-season="kis"]:not([data-season-level="sade"]) .hero-modern-v24::before,
+body[data-season="kis"]:not([data-season-level="sade"]) .smart-action-card::before,
+body[data-season="kis"]:not([data-season-level="sade"]) .critical-alert-card::before,
+body[data-season="kis"]:not([data-season-level="sade"]) .att-session-card::before,
+body[data-season="kis"]:not([data-season-level="sade"]) .kpi-ring-card::before {
+  content: "";
+  position: absolute;
+  top: -7px;
+  left: 10px;
+  right: 10px;
+  height: 20px;
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20420%2026%22%20preserveAspectRatio=%22none%22%3E%20%3Cdefs%3E%20%3ClinearGradient%20id=%22snG%22%20x1=%220%22%20y1=%220%22%20x2=%220%22%20y2=%221%22%3E%20%3Cstop%20offset=%220%25%22%20stop-color=%22#ffffff%22/%3E%20%3Cstop%20offset=%2268%25%22%20stop-color=%22#eef6fd%22/%3E%20%3Cstop%20offset=%22100%25%22%20stop-color=%22#cfe4f6%22%20stop-opacity=%220.88%22/%3E%20%3C/linearGradient%3E%20%3C/defs%3E%20%3Cpath%20d=%22M0,12%20C18,2%2042,1%2066,7%20C88,12%20108,3%20136,5%20C164,7%20184,15%20212,9%20C240,3%20266,2%20294,8%20C320,14%20342,4%20370,5%20C392,6%20408,9%20420,13%20L420,0%20L0,0%20Z%22%20fill=%22url(#snG)%22/%3E%20%3Cpath%20d=%22M12,11%20C32,16%2054,10%2078,15%20C106,20%20128,12%20154,16%20C182,19%20208,11%20238,15%20C268,19%20294,10%20326,15%20C356,19%20384,11%20408,15%22%20fill=%22none%22%20stroke=%22#b9d7ef%22%20stroke-opacity=%220.55%22%20stroke-width=%221.3%22/%3E%20%3C/svg%3E");
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  pointer-events: none;
+  z-index: 5;
+  filter: drop-shadow(0 2px 3px rgba(15, 41, 66, 0.12));
+}
+body[data-season="kis"]:not([data-season-level="sade"]) .hero-modern-v24::after,
+body[data-season="kis"]:not([data-season-level="sade"]) .smart-action-card::after,
+body[data-season="kis"]:not([data-season-level="sade"]) .critical-alert-card::after {
+  content: "";
+  position: absolute;
+  bottom: -17px;
+  left: 8px;
+  right: 8px;
+  height: 19px;
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20420%2024%22%20preserveAspectRatio=%22none%22%3E%20%3Cdefs%3E%20%3ClinearGradient%20id=%22icG%22%20x1=%220%22%20y1=%220%22%20x2=%220%22%20y2=%221%22%3E%20%3Cstop%20offset=%220%25%22%20stop-color=%22#ffffff%22%20stop-opacity=%220.95%22/%3E%20%3Cstop%20offset=%2255%25%22%20stop-color=%22#d7ecfb%22%20stop-opacity=%220.82%22/%3E%20%3Cstop%20offset=%22100%25%22%20stop-color=%22#93c5fd%22%20stop-opacity=%220.15%22/%3E%20%3C/linearGradient%3E%20%3C/defs%3E%20%3Cpath%20d=%22M18,0%20L28,0%20L23,16%20Z%20M32,0%20L39,0%20L35.5,11%20Z%20M46,0%20L54,0%20L50,20%20Z%20M58,0%20L64,0%20L61,9%20Z%22%20fill=%22url(#icG)%22/%3E%20%3Cpath%20d=%22M352,0%20L360,0%20L356,13%20Z%20M366,0%20L375,0%20L370.5,21%20Z%20M380,0%20L387,0%20L383.5,10%20Z%20M392,0%20L402,0%20L397,17%20Z%22%20fill=%22url(#icG)%22/%3E%20%3C/svg%3E");
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  pointer-events: none;
+  z-index: 4;
+}
+body[data-season="kis"]:not([data-season-level="sade"]) .btn-hero-cta-v22::before {
+  content: "";
+  position: absolute;
+  top: -5px;
+  left: 14px;
+  right: 14px;
+  height: 13px;
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20420%2026%22%20preserveAspectRatio=%22none%22%3E%20%3Cdefs%3E%20%3ClinearGradient%20id=%22snG%22%20x1=%220%22%20y1=%220%22%20x2=%220%22%20y2=%221%22%3E%20%3Cstop%20offset=%220%25%22%20stop-color=%22#ffffff%22/%3E%20%3Cstop%20offset=%2268%25%22%20stop-color=%22#eef6fd%22/%3E%20%3Cstop%20offset=%22100%25%22%20stop-color=%22#cfe4f6%22%20stop-opacity=%220.88%22/%3E%20%3C/linearGradient%3E%20%3C/defs%3E%20%3Cpath%20d=%22M0,12%20C18,2%2042,1%2066,7%20C88,12%20108,3%20136,5%20C164,7%20184,15%20212,9%20C240,3%20266,2%20294,8%20C320,14%20342,4%20370,5%20C392,6%20408,9%20420,13%20L420,0%20L0,0%20Z%22%20fill=%22url(#snG)%22/%3E%20%3Cpath%20d=%22M12,11%20C32,16%2054,10%2078,15%20C106,20%20128,12%20154,16%20C182,19%20208,11%20238,15%20C268,19%20294,10%20326,15%20C356,19%20384,11%20408,15%22%20fill=%22none%22%20stroke=%22#b9d7ef%22%20stroke-opacity=%220.55%22%20stroke-width=%221.3%22/%3E%20%3C/svg%3E");
+  background-size: 100% 100%;
+  pointer-events: none;
+  z-index: 5;
+}
+body[data-season="kis"]:not([data-season-level="sade"]) .vp-pill.is-current::before,
+body[data-season="kis"]:not([data-season-level="sade"]) .session-tab.active::before {
+  content: "";
+  position: absolute;
+  top: -6px;
+  left: 6px;
+  right: 6px;
+  height: 9px;
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2080%2014%22%20preserveAspectRatio=%22none%22%3E%20%3Cpath%20d=%22M4,10%20C14,2%2028,1%2042,4%20C56,7%2066,2%2076,9%20C68,12%2054,10%2040,11%20C24,12%2012,13%204,10%20Z%22%20fill=%22#ffffff%22%20stroke=%22#cde2f5%22%20stroke-width=%220.9%22/%3E%20%3C/svg%3E");
+  background-size: 100% 100%;
+  pointer-events: none;
+}
+
+/* --- İLKBAHAR (PEMBE BAHAR DALLARI & TAZE YAPRAKLAR) --- */
+body[data-season="ilkbahar"]:not([data-season-level="sade"]) .hero-modern-v24::before,
+body[data-season="ilkbahar"]:not([data-season-level="sade"]) .smart-action-card::before,
+body[data-season="ilkbahar"]:not([data-season-level="sade"]) .critical-alert-card::before,
+body[data-season="ilkbahar"]:not([data-season-level="sade"]) .att-session-card::before,
+body[data-season="ilkbahar"]:not([data-season-level="sade"]) .kpi-ring-card::before {
+  content: "";
+  position: absolute;
+  top: -12px;
+  right: -8px;
+  width: 96px;
+  height: 60px;
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20110%2068%22%20fill=%22none%22%3E%20%3Cpath%20d=%22M108,8%20C84,12%2062,18%2034,12%22%20stroke=%22#6b8f71%22%20stroke-width=%221.8%22%20stroke-linecap=%22round%22%20stroke-opacity=%220.72%22/%3E%20%3Cpath%20d=%22M84,14%20C78,24%2072,30%2062,34%22%20stroke=%22#6b8f71%22%20stroke-width=%221.3%22%20stroke-linecap=%22round%22%20stroke-opacity=%220.62%22/%3E%20%3Cellipse%20cx=%2252%22%20cy=%2210%22%20rx=%228%22%20ry=%223.8%22%20transform=%22rotate(-18%2052%2010)%22%20fill=%22#6ee7b7%22%20fill-opacity=%220.78%22/%3E%20%3Cellipse%20cx=%2268%22%20cy=%2224%22%20rx=%227%22%20ry=%223.4%22%20transform=%22rotate(28%2068%2024)%22%20fill=%22#34d399%22%20fill-opacity=%220.7%22/%3E%20%3Cg%20transform=%22translate(88,16)%22%3E%20%3Ccircle%20cx=%220%22%20cy=%22-7%22%20r=%225.5%22%20fill=%22#fbcfe8%22/%3E%3Ccircle%20cx=%226.5%22%20cy=%22-2%22%20r=%225.5%22%20fill=%22#f9a8d4%22/%3E%20%3Ccircle%20cx=%224%22%20cy=%225.5%22%20r=%225.5%22%20fill=%22#fbcfe8%22/%3E%3Ccircle%20cx=%22-4%22%20cy=%225.5%22%20r=%225.5%22%20fill=%22#f9a8d4%22/%3E%20%3Ccircle%20cx=%22-6.5%22%20cy=%22-2%22%20r=%225.5%22%20fill=%22#fce7f3%22/%3E%3Ccircle%20cx=%220%22%20cy=%220%22%20r=%223%22%20fill=%22#f59e0b%22/%3E%20%3C/g%3E%20%3Cg%20transform=%22translate(30,13)%20scale(0.7)%22%3E%20%3Ccircle%20cx=%220%22%20cy=%22-6%22%20r=%225%22%20fill=%22#fce7f3%22/%3E%3Ccircle%20cx=%226%22%20cy=%22-2%22%20r=%225%22%20fill=%22#fbcfe8%22/%3E%20%3Ccircle%20cx=%223.5%22%20cy=%225%22%20r=%225%22%20fill=%22#f9a8d4%22/%3E%3Ccircle%20cx=%22-3.5%22%20cy=%225%22%20r=%225%22%20fill=%22#fbcfe8%22/%3E%20%3Ccircle%20cx=%22-6%22%20cy=%22-2%22%20r=%225%22%20fill=%22#fce7f3%22/%3E%3Ccircle%20cx=%220%22%20cy=%220%22%20r=%222.6%22%20fill=%22#fbbf24%22/%3E%20%3C/g%3E%20%3Cellipse%20cx=%2296%22%20cy=%2244%22%20rx=%225.5%22%20ry=%223%22%20transform=%22rotate(35%2096%2044)%22%20fill=%22#f9a8d4%22%20fill-opacity=%220.82%22/%3E%20%3C/svg%3E");
+  background-size: contain;
+  background-repeat: no-repeat;
+  pointer-events: none;
+  z-index: 5;
+  filter: drop-shadow(0 3px 5px rgba(15, 41, 66, 0.1));
+}
+body[data-season="ilkbahar"]:not([data-season-level="sade"]) .smart-action-card::after,
+body[data-season="ilkbahar"]:not([data-season-level="sade"]) .btn-hero-cta-v22::before {
+  content: "";
+  position: absolute;
+  bottom: -9px;
+  left: -4px;
+  width: 72px;
+  height: 38px;
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2088%2046%22%20fill=%22none%22%3E%20%3Cpath%20d=%22M4,38%20C22,34%2040,30%2058,36%22%20stroke=%22#5f8a68%22%20stroke-width=%221.5%22%20stroke-linecap=%22round%22%20stroke-opacity=%220.65%22/%3E%20%3Cellipse%20cx=%2226%22%20cy=%2230%22%20rx=%227.5%22%20ry=%223.4%22%20transform=%22rotate(-22%2026%2030)%22%20fill=%22#34d399%22%20fill-opacity=%220.72%22/%3E%20%3Cellipse%20cx=%2246%22%20cy=%2236%22%20rx=%226.5%22%20ry=%223%22%20transform=%22rotate(14%2046%2036)%22%20fill=%22#6ee7b7%22%20fill-opacity=%220.78%22/%3E%20%3Cg%20transform=%22translate(16,33)%20scale(0.68)%22%3E%20%3Ccircle%20cx=%220%22%20cy=%22-6%22%20r=%225%22%20fill=%22#fbcfe8%22/%3E%3Ccircle%20cx=%226%22%20cy=%22-2%22%20r=%225%22%20fill=%22#f9a8d4%22/%3E%20%3Ccircle%20cx=%223.5%22%20cy=%225%22%20r=%225%22%20fill=%22#fce7f3%22/%3E%3Ccircle%20cx=%22-3.5%22%20cy=%225%22%20r=%225%22%20fill=%22#f9a8d4%22/%3E%20%3Ccircle%20cx=%22-6%22%20cy=%22-2%22%20r=%225%22%20fill=%22#fbcfe8%22/%3E%3Ccircle%20cx=%220%22%20cy=%220%22%20r=%222.6%22%20fill=%22#f59e0b%22/%3E%20%3C/g%3E%20%3C/svg%3E");
+  background-size: contain;
+  background-repeat: no-repeat;
+  pointer-events: none;
+  z-index: 5;
+}
+body[data-season="ilkbahar"]:not([data-season-level="sade"]) .vp-pill.is-current::after,
+body[data-season="ilkbahar"]:not([data-season-level="sade"]) .session-tab.active::after {
+  content: "";
+  position: absolute;
+  top: -4px;
+  right: -3px;
+  width: 10px;
+  height: 10px;
+  border-radius: 75% 15% 75% 15%;
+  background: linear-gradient(135deg, #fbcfe8, #f472b6);
+  pointer-events: none;
+}
+
+/* --- YAZ (ALTIN GÜNEŞ ÇERÇEVESİ & ZEYTİN DALI VURGUSU) --- */
+body[data-season="yaz"]:not([data-season-level="sade"]) .hero-modern-v24::before,
+body[data-season="yaz"]:not([data-season-level="sade"]) .smart-action-card::before,
+body[data-season="yaz"]:not([data-season-level="sade"]) .critical-alert-card::before,
+body[data-season="yaz"]:not([data-season-level="sade"]) .att-session-card::before,
+body[data-season="yaz"]:not([data-season-level="sade"]) .kpi-ring-card::before {
+  content: "";
+  position: absolute;
+  top: -10px;
+  right: -6px;
+  width: 90px;
+  height: 52px;
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20104%2060%22%20fill=%22none%22%3E%20%3Cpath%20d=%22M102,6%20C82,12%2064,22%2046,32%22%20stroke=%22#b5862c%22%20stroke-width=%221.5%22%20stroke-linecap=%22round%22%20stroke-opacity=%220.72%22/%3E%20%3Cellipse%20cx=%2286%22%20cy=%2214%22%20rx=%2210%22%20ry=%223.5%22%20transform=%22rotate(-32%2086%2014)%22%20fill=%22#84a96c%22%20fill-opacity=%220.75%22/%3E%20%3Cellipse%20cx=%2274%22%20cy=%2212%22%20rx=%229%22%20ry=%223.2%22%20transform=%22rotate(-55%2074%2012)%22%20fill=%22#d4a644%22%20fill-opacity=%220.72%22/%3E%20%3Cellipse%20cx=%2274%22%20cy=%2224%22%20rx=%229.5%22%20ry=%223.4%22%20transform=%22rotate(12%2074%2024)%22%20fill=%22#6b9358%22%20fill-opacity=%220.7%22/%3E%20%3Cellipse%20cx=%2258%22%20cy=%2224%22%20rx=%228.5%22%20ry=%223%22%20transform=%22rotate(-40%2058%2024)%22%20fill=%22#e3be68%22%20fill-opacity=%220.75%22/%3E%20%3Ccircle%20cx=%2292%22%20cy=%2234%22%20r=%222.4%22%20fill=%22#fbbf24%22%20fill-opacity=%220.85%22/%3E%20%3Ccircle%20cx=%2242%22%20cy=%2212%22%20r=%221.8%22%20fill=%22#fde68a%22%20fill-opacity=%220.9%22/%3E%20%3C/svg%3E");
+  background-size: contain;
+  background-repeat: no-repeat;
+  pointer-events: none;
+  z-index: 5;
+}
+body[data-season="yaz"]:not([data-season-level="sade"]) .smart-action-card::after {
+  content: "";
+  position: absolute;
+  bottom: -8px;
+  left: -4px;
+  width: 70px;
+  height: 38px;
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2082%2044%22%20fill=%22none%22%3E%20%3Cpath%20d=%22M4,40%20C20,34%2036,26%2052,20%22%20stroke=%22#b5862c%22%20stroke-width=%221.3%22%20stroke-linecap=%22round%22%20stroke-opacity=%220.65%22/%3E%20%3Cellipse%20cx=%2218%22%20cy=%2230%22%20rx=%228.5%22%20ry=%223%22%20transform=%22rotate(-28%2018%2030)%22%20fill=%22#84a96c%22%20fill-opacity=%220.72%22/%3E%20%3Cellipse%20cx=%2232%22%20cy=%2232%22%20rx=%228%22%20ry=%222.8%22%20transform=%22rotate(14%2032%2032)%22%20fill=%22#d4a644%22%20fill-opacity=%220.68%22/%3E%20%3Ccircle%20cx=%2248%22%20cy=%2232%22%20r=%222%22%20fill=%22#fbbf24%22%20fill-opacity=%220.78%22/%3E%20%3C/svg%3E");
+  background-size: contain;
+  background-repeat: no-repeat;
+  pointer-events: none;
+  z-index: 5;
+}
+body[data-season="yaz"]:not([data-season-level="sade"]) .smart-action-card,
+body[data-season="yaz"]:not([data-season-level="sade"]) .critical-alert-card {
+  box-shadow: var(--shadow), inset 0 1.5px 0 rgba(253, 224, 128, 0.85);
+}
+
+/* --- SONBAHAR (KEHRİBAR & BAKIR HAZAN YAPRAKLARI) --- */
+body[data-season="sonbahar"]:not([data-season-level="sade"]) .hero-modern-v24::before,
+body[data-season="sonbahar"]:not([data-season-level="sade"]) .smart-action-card::before,
+body[data-season="sonbahar"]:not([data-season-level="sade"]) .critical-alert-card::before,
+body[data-season="sonbahar"]:not([data-season-level="sade"]) .att-session-card::before,
+body[data-season="sonbahar"]:not([data-season-level="sade"]) .kpi-ring-card::before {
+  content: "";
+  position: absolute;
+  top: -14px;
+  right: -8px;
+  width: 94px;
+  height: 58px;
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20116%2070%22%20fill=%22none%22%3E%20%3Cg%20transform=%22translate(86,22)%20rotate(16)%22%3E%20%3Cpath%20d=%22M0,-18%20L4,-8%20L15,-10%20L9,-2%20L17,4%20L6,6%20L8,14%20L0,9%20L-8,14%20L-6,6%20L-17,4%20L-9,-2%20L-15,-10%20L-4,-8%20Z%22%20fill=%22#d97706%22%20stroke=%22#9a3412%22%20stroke-width=%220.9%22/%3E%20%3Cpath%20d=%22M0,-14%20L0,16%22%20stroke=%22#fef3c7%22%20stroke-width=%220.9%22%20stroke-opacity=%220.75%22/%3E%20%3C/g%3E%20%3Cg%20transform=%22translate(56,14)%20rotate(-24)%20scale(0.72)%22%3E%20%3Cpath%20d=%22M0,-18%20L4,-8%20L15,-10%20L9,-2%20L17,4%20L6,6%20L8,14%20L0,9%20L-8,14%20L-6,6%20L-17,4%20L-9,-2%20L-15,-10%20L-4,-8%20Z%22%20fill=%22#f59e0b%22%20stroke=%22#b45309%22%20stroke-width=%220.9%22/%3E%20%3C/g%3E%20%3Cg%20transform=%22translate(100,46)%20rotate(42)%20scale(0.58)%22%3E%20%3Cpath%20d=%22M0,-18%20L4,-8%20L15,-10%20L9,-2%20L17,4%20L6,6%20L8,14%20L0,9%20L-8,14%20L-6,6%20L-17,4%20L-9,-2%20L-15,-10%20L-4,-8%20Z%22%20fill=%22#c2410c%22%20stroke=%22#7c2d12%22%20stroke-width=%220.9%22/%3E%20%3C/g%3E%20%3C/svg%3E");
+  background-size: contain;
+  background-repeat: no-repeat;
+  pointer-events: none;
+  z-index: 5;
+  filter: drop-shadow(0 3px 5px rgba(90, 32, 12, 0.18));
+}
+body[data-season="sonbahar"]:not([data-season-level="sade"]) .smart-action-card::after,
+body[data-season="sonbahar"]:not([data-season-level="sade"]) .btn-hero-cta-v22::before {
+  content: "";
+  position: absolute;
+  top: -12px;
+  left: -6px;
+  width: 74px;
+  height: 46px;
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2092%2058%22%20fill=%22none%22%3E%20%3Cg%20transform=%22translate(22,20)%20rotate(-18)%20scale(0.84)%22%3E%20%3Cpath%20d=%22M0,-18%20L4,-8%20L15,-10%20L9,-2%20L17,4%20L6,6%20L8,14%20L0,9%20L-8,14%20L-6,6%20L-17,4%20L-9,-2%20L-15,-10%20L-4,-8%20Z%22%20fill=%22#ea580c%22%20stroke=%22#9a3412%22%20stroke-width=%220.9%22/%3E%20%3Cpath%20d=%22M0,-14%20L0,15%22%20stroke=%22#fde68a%22%20stroke-width=%220.9%22%20stroke-opacity=%220.7%22/%3E%20%3C/g%3E%20%3Cg%20transform=%22translate(52,13)%20rotate(22)%20scale(0.6)%22%3E%20%3Cpath%20d=%22M0,-18%20L4,-8%20L15,-10%20L9,-2%20L17,4%20L6,6%20L8,14%20L0,9%20L-8,14%20L-6,6%20L-17,4%20L-9,-2%20L-15,-10%20L-4,-8%20Z%22%20fill=%22#f59e0b%22%20stroke=%22#b45309%22%20stroke-width=%220.9%22/%3E%20%3C/g%3E%20%3C/svg%3E");
+  background-size: contain;
+  background-repeat: no-repeat;
+  pointer-events: none;
+  z-index: 5;
+}
+body[data-season="sonbahar"]:not([data-season-level="sade"]) .vp-pill.is-current::after,
+body[data-season="sonbahar"]:not([data-season-level="sade"]) .session-tab.active::after {
+  content: "";
+  position: absolute;
+  top: -5px;
+  right: -4px;
+  width: 11px;
+  height: 11px;
+  border-radius: 80% 10% 80% 10%;
+  background: linear-gradient(135deg, #f59e0b, #c2410c);
+  pointer-events: none;
+}
+
+/* 5. MEVSİM SEÇİM BOTTOM SHEET (SAF MESH ÖNİZLEME + 3 SEVİYE PİL TASARRUFU) */
+.season-sheet-card { max-width: 520px; }
+.season-picker-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.season-pick-card {
+  border: 1.5px solid var(--border);
+  background: var(--surface-soft);
+  border-radius: 16px;
+  overflow: hidden;
+  padding: 0;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.08s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+}
+.season-pick-card:active { transform: scale(0.97); }
+.season-pick-card.active {
+  border-color: var(--gold);
+  background: var(--surface);
+  box-shadow: 0 0 0 3px rgba(201, 151, 56, 0.2);
+}
+.sp-thumb {
+  position: relative;
+  height: 68px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.sp-thumb::after {
+  content: "";
+  position: absolute;
+  right: -12px;
+  top: -12px;
+  width: 78px;
+  height: 78px;
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20220%20220%22%20fill=%22none%22%3E%20%3Cg%20stroke=%22#ffffff%22%20stroke-opacity=%220.18%22%20stroke-width=%221.1%22%3E%20%3Crect%20x=%2246%22%20y=%2246%22%20width=%22128%22%20height=%22128%22%20rx=%224%22/%3E%20%3Crect%20x=%2246%22%20y=%2246%22%20width=%22128%22%20height=%22128%22%20rx=%224%22%20transform=%22rotate(45%20110%20110)%22/%3E%20%3Ccircle%20cx=%22110%22%20cy=%22110%22%20r=%2288%22%20stroke-opacity=%220.11%22/%3E%20%3Ccircle%20cx=%22110%22%20cy=%22110%22%20r=%2254%22%20stroke-opacity=%220.14%22/%3E%20%3Cpolygon%20points=%22110,28%20128,74%20176,74%20138,104%20152,152%20110,124%2068,152%2082,104%2044,74%2092,74%22%20stroke-opacity=%220.12%22/%3E%20%3Crect%20x=%2274%22%20y=%2274%22%20width=%2272%22%20height=%2272%22%20transform=%22rotate(22.5%20110%20110)%22%20stroke-opacity=%220.1%22/%3E%20%3Crect%20x=%2274%22%20y=%2274%22%20width=%2272%22%20height=%2272%22%20transform=%22rotate(67.5%20110%20110)%22%20stroke-opacity=%220.1%22/%3E%20%3C/g%3E%20%3C/svg%3E");
+  background-size: contain;
+  background-repeat: no-repeat;
+  opacity: 0.7;
+  pointer-events: none;
+}
+.sp-mesh-auto { background: linear-gradient(135deg, #0d5b49 0%, #c98624 52%, #134069 100%); }
+.sp-mesh-ilkbahar { background: radial-gradient(circle at 84% 72%, rgba(244,114,182,0.55), transparent 55%), linear-gradient(135deg, #0a3c32 0%, #24786b 100%); }
+.sp-mesh-yaz { background: radial-gradient(circle at 86% 24%, rgba(253,224,128,0.68), transparent 55%), linear-gradient(135deg, #0b223a 0%, #9a6d1c 100%); }
+.sp-mesh-sonbahar { background: radial-gradient(circle at 86% 68%, rgba(234,88,12,0.62), transparent 55%), linear-gradient(135deg, #121d30 0%, #9c4616 100%); }
+.sp-mesh-kis { background: radial-gradient(circle at 86% 28%, rgba(125,211,252,0.56), transparent 55%), linear-gradient(135deg, #091b2e 0%, #1d5580 100%); }
+.sp-thumb-photo { background: linear-gradient(135deg, var(--primary-deep) 0%, var(--primary-light) 100%); }
+.sp-auto-badge, .sp-mesh-tag {
+  position: relative;
+  z-index: 2;
+  font-size: 0.65rem;
+  font-weight: 800;
+  letter-spacing: 1.2px;
+  padding: 4px 10px;
+  border-radius: 99px;
+  background: rgba(9, 27, 46, 0.52);
+  color: #f6df98;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+}
+.sp-meta { padding: 8px 10px 9px; }
+.sp-meta strong { display: block; font-size: 0.81rem; font-weight: 800; color: var(--text-strong); line-height: 1.2; }
+.sp-meta small { display: block; font-size: 0.67rem; font-weight: 600; color: var(--muted); margin-top: 2px; line-height: 1.25; }
+
+.season-level-box {
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  padding: 11px 12px;
+  margin-bottom: 10px;
+}
+.season-level-head { margin-bottom: 8px; }
+.season-level-head strong { display: block; font-size: 0.8rem; color: var(--text-strong); }
+.season-level-head small { display: block; font-size: 0.7rem; color: var(--muted); margin-top: 1px; }
+.season-level-seg {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
+  background: var(--surface);
+  padding: 4px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+}
+.sl-btn {
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  border-radius: 9px;
+  padding: 7px 4px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  transition: background 0.14s ease, color 0.14s ease;
+}
+.sl-btn small { font-size: 0.63rem; font-weight: 600; opacity: 0.8; }
+.sl-btn.active {
+  background: var(--primary);
+  color: #ffffff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .season-canvas { display: none !important; }
+}
+
+@media (min-width: 768px) {
+  .hero-modern-v24 { padding: 24px 26px 22px; }
+  .hero-modern-v24 .home-school-title { font-size: 1.38rem; }
+  .season-picker-grid { grid-template-columns: repeat(3, 1fr); }
 }

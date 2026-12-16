@@ -15,9 +15,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=ty6" />
+  <link rel="stylesheet" href="style.css?v=ty8" />
 </head>
-<body data-theme="istanbul" data-pattern="sade">
+<body data-theme="istanbul" data-pattern="sade" data-season="kis" data-season-level="canli">
+  <canvas id="seasonCanvas" class="season-canvas" aria-hidden="true"></canvas>
 
   <!-- ==================== 1. PIN GİRİŞ EKRANI ==================== -->
   <section id="pinScreen" class="pin-screen">
@@ -95,6 +96,9 @@
         </nav>
 
         <div class="header-actions">
+          <button type="button" id="seasonQuickBtn" class="icon-btn season-hdr-btn" title="Mevsim & Atmosfer Teması Seç" aria-label="Mevsim Teması">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/><circle cx="12" cy="12" r="3.5"/></svg>
+          </button>
           <button type="button" id="themeCycleBtn" class="icon-btn" title="Tema Değiştir" aria-label="Tema Değiştir">
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.93 0 1.5-.75 1.5-1.5 0-.39-.15-.74-.39-1.01-.23-.26-.38-.61-.38-.99 0-.83.67-1.5 1.5-1.5H16c2.76 0 5-2.24 5-5 0-4.42-4.03-8-9-8z"/></svg>
           </button>
@@ -124,21 +128,33 @@
       <section id="tabHome" class="tab-panel">
         <div class="home-bento-shell">
 
-          <!-- A) Camsı Kurumsal Kimlik & Logo Hero Kartı (v2.2) -->
-          <div id="homeIdentityCard" class="bento-card home-identity-card">
-            <div id="homeIdentityBg" class="identity-bg-photo" aria-hidden="true"></div>
-            <div id="homeIdentityOverlay" class="identity-bg-overlay" aria-hidden="true"></div>
-            <div class="identity-content">
-              <div class="hero-logo-halo">
-                <div id="homeLogoBox" class="home-logo-medallion" aria-hidden="true"></div>
+          <!-- A) Modern Cam & Atmosferik Hero Kartı (v2.4 — Saf Mesh Gradyan & Geometrik Işık) -->
+          <div id="homeIdentityCard" class="bento-card home-identity-card hero-modern-v24">
+            <div class="hero-bg-stage" aria-hidden="true">
+              <div id="homeIdentityBg" class="identity-bg-photo"></div>
+              <div id="homeIdentityOverlay" class="identity-bg-overlay"></div>
+              <div class="hero-geo-watermark"></div>
+              <div class="hero-light-flare"></div>
+            </div>
+            <div class="hero-editorial-content">
+              <div class="hero-editorial-head">
+                <div class="hero-logo-halo">
+                  <div id="homeLogoBox" class="home-logo-medallion" aria-hidden="true"></div>
+                </div>
+                <div class="hero-title-stack">
+                  <h1 id="homeSchoolTitle" class="home-school-title">ROWHA SHAHJALAL</h1>
+                  <div id="homeSloganLine" class="home-slogan-line">İlim • Ahlak • İstikamet</div>
+                </div>
               </div>
-              <h1 id="homeSchoolTitle" class="home-school-title">MEDRESE TALEBE YOKLAMA SİSTEMİ</h1>
-              <div id="homeSloganLine" class="home-slogan-line">İlim • Ahlak • İstikamet</div>
               <div class="hero-glass-pills">
                 <span id="homeDatePill" class="hero-glass-pill">—</span>
+                <button type="button" id="homeSeasonPill" class="hero-glass-pill is-season-btn" title="Mevsim Temasını ve Efekt Seviyesini Değiştir">
+                  <span id="homeSeasonIcon" class="season-pill-ico"></span>
+                  <span id="homeSeasonPillText">Kış Modu</span>
+                </button>
                 <span class="hero-glass-pill is-live">
                   <span class="live-dot"></span>
-                  <span id="homeLiveStatusText">Çevrimiçi • Canlı</span>
+                  <span id="homeLiveStatusText">Çevrimiçi</span>
                 </span>
               </div>
             </div>
@@ -752,6 +768,19 @@
                       </div>
                     </div>
 
+                    <div class="form-field">
+                      <label for="brandSeasonModeSelect">Varsayılan Mevsim / Atmosfer Modu</label>
+                      <select id="brandSeasonModeSelect">
+                        <option value="auto">Otomatik Mevsim (Tarihe Göre • Önerilen)</option>
+                        <option value="ilkbahar">İlkbahar — Zümrüt &amp; Bahar Çiçeği</option>
+                        <option value="yaz">Yaz — Altın Güneş &amp; Işık Huzmesi</option>
+                        <option value="sonbahar">Sonbahar — Kehribar &amp; Hazan Yaprağı</option>
+                        <option value="kis">Kış — Buzul Mavi &amp; Kar Örtüsü</option>
+                        <option value="photo">Yalnızca Kurum Fotoğrafı (Mevsim Kapalı)</option>
+                      </select>
+                      <small class="field-hint">Yüklediğiniz kurum fotoğrafı silinmez; dilediğiniz zaman geri dönebilirsiniz.</small>
+                    </div>
+
                     <div class="form-row-2">
                       <div class="form-field">
                         <label for="brandPatternSelect">Sayfa Arka Plan Deseni</label>
@@ -1063,6 +1092,93 @@
     </nav>
   </div>
 
+  <!-- ==================== BOTTOM SHEET: MEVSİM & ATMOSFER SEÇİMİ (v2.4) ==================== -->
+  <div id="seasonPickerSheet" class="sheet-overlay hidden" role="dialog" aria-modal="true">
+    <div class="bottom-sheet-card season-sheet-card">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header-center">
+        <h3>Mevsim &amp; Atmosfer Temaları</h3>
+        <p>Sadece bu cihazda geçerlidir • %0 sunucu yükü • 60fps hafif tasarım</p>
+      </div>
+
+      <div id="seasonPickerGrid" class="season-picker-grid">
+        <button type="button" class="season-pick-card" data-pick-season="auto">
+          <div class="sp-thumb sp-mesh-auto">
+            <span class="sp-auto-badge">OTOMATİK</span>
+          </div>
+          <div class="sp-meta">
+            <strong>Otomatik (Tarihe Göre)</strong>
+            <small id="spAutoDesc">Mevsime göre kendiliğinden değişir</small>
+          </div>
+        </button>
+
+        <button type="button" class="season-pick-card" data-pick-season="ilkbahar">
+          <div class="sp-thumb sp-mesh-ilkbahar">
+            <span class="sp-mesh-tag">İLKBAHAR</span>
+          </div>
+          <div class="sp-meta">
+            <strong>İlkbahar</strong>
+            <small>Zümrüt &amp; Bahar Yaprakları</small>
+          </div>
+        </button>
+
+        <button type="button" class="season-pick-card" data-pick-season="yaz">
+          <div class="sp-thumb sp-mesh-yaz">
+            <span class="sp-mesh-tag">YAZ</span>
+          </div>
+          <div class="sp-meta">
+            <strong>Yaz</strong>
+            <small>Altın Güneş &amp; Işık Huzmesi</small>
+          </div>
+        </button>
+
+        <button type="button" class="season-pick-card" data-pick-season="sonbahar">
+          <div class="sp-thumb sp-mesh-sonbahar">
+            <span class="sp-mesh-tag">SONBAHAR</span>
+          </div>
+          <div class="sp-meta">
+            <strong>Sonbahar</strong>
+            <small>Kehribar &amp; Hazan Yaprağı</small>
+          </div>
+        </button>
+
+        <button type="button" class="season-pick-card" data-pick-season="kis">
+          <div class="sp-thumb sp-mesh-kis">
+            <span class="sp-mesh-tag">KIŞ</span>
+          </div>
+          <div class="sp-meta">
+            <strong>Kış (Kar)</strong>
+            <small>Kar Örtüsü &amp; Buz Kristalleri</small>
+          </div>
+        </button>
+
+        <button type="button" class="season-pick-card" data-pick-season="photo">
+          <div class="sp-thumb sp-thumb-photo">
+            <span class="sp-auto-badge">KURUMSAL</span>
+          </div>
+          <div class="sp-meta">
+            <strong>Kurum Fotoğrafı</strong>
+            <small>Mevsim efektleri kapalı</small>
+          </div>
+        </button>
+      </div>
+
+      <div class="season-level-box">
+        <div class="season-level-head">
+          <strong>Efekt &amp; Pil Tasarrufu Seviyesi</strong>
+          <small id="seasonLevelHint">Kart süslemeleri + tam ekran hafif yağış</small>
+        </div>
+        <div id="seasonLevelSeg" class="season-level-seg" role="group" aria-label="Efekt Seviyesi">
+          <button type="button" class="sl-btn active" data-season-level="canli">Canlı<small>Tam Atmosfer</small></button>
+          <button type="button" class="sl-btn" data-season-level="hafif">Hafif<small>Sadece Kartlar</small></button>
+          <button type="button" class="sl-btn" data-season-level="sade">Sade<small>Süslemesiz</small></button>
+        </div>
+      </div>
+
+      <button type="button" id="closeSeasonSheetBtn" class="sheet-cancel-btn">Kapat</button>
+    </div>
+  </div>
+
   <!-- ==================== BOTTOM SHEET: HOCA SEÇİM PENCERESİ ==================== -->
   <div id="hocaPickerSheet" class="sheet-overlay hidden" role="dialog" aria-modal="true">
     <div class="bottom-sheet-card">
@@ -1312,6 +1428,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=ty6"></script>
+  <script src="app.js?v=ty8"></script>
 </body>
 </html>

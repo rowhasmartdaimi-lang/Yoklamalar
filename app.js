@@ -1,5 +1,5 @@
 /* ============================================================================
-   TALEBE YOKLAMA ONLINE SİSTEMİ — frontend/app.js (v=ty6 / v2.2 Modern İstanbul Glass & Bento Bento Zen + Pano PDF + Detay Kartı + Dönem Sonu)
+   TALEBE YOKLAMA ONLINE SİSTEMİ — frontend/app.js (v=ty8 / v2.4 Modern Cam & Canlı Atmosferik Mevsimler Bento Zen + Pano PDF + Detay Kartı + Dönem Sonu)
    GitHub Pages (Statik) + Google Apps Script (Google Sheets)
    ============================================================================ */
 
@@ -15,6 +15,8 @@ function getActiveApiUrl() {
 // ============================================================================
 const STORAGE_KEYS = {
   theme: "ty_device_theme_v2",
+  season: "ty_device_season_v1",
+  seasonLevel: "ty_device_season_lvl_v2",
   demoState: "ty_demo_db_v4",
   sessionPin: "ty_session_pin_v1",
   sessionRole: "ty_session_role_v1",
@@ -115,6 +117,7 @@ const state = {
     bgData: "",
     bgDim: 42,
     bgBlur: 3,
+    seasonMode: "auto",
     excelFooter: "Hazırlayan / Onaylayan — Medrese İdaresi",
     yoklamaTypes: JSON.parse(JSON.stringify(DEFAULT_YOKLAMA_TYPES))
   },
@@ -124,6 +127,7 @@ const state = {
     bgData: "",
     bgDim: 42,
     bgBlur: 3,
+    seasonMode: "auto",
     defaultTheme: "istanbul"
   },
 
@@ -306,33 +310,59 @@ function applyBrandingToDom() {
   if ($("hdrSubMeta")) $("hdrSubMeta").textContent = `${tzLabel} • ${roleLbl}`;
   if ($("demoBanner")) $("demoBanner").classList.toggle("hidden", !state.isDemo);
 
-  // PIN, Ana Sayfa Hero, Yoklama Hero & Raporlar Hero — Tek Bütünleşik Camsı Arka Plan
-  const hasBg = Boolean(s.bgData && s.bgData.startsWith("data:image/"));
+  // v2.4 Modern Cam & Canlı Mevsim Çözümlemesi (Dioramasız • %0 Sunucu Yükü)
+  const seasonKey = resolveActiveSeasonKey();
+  const isSeasonActive = seasonKey !== "photo";
+  const level = getSeasonEffectLevel();
+  const seasonMeta = SEASONS_META[seasonKey] || null;
+
+  document.body.setAttribute("data-season", seasonKey);
+  document.body.setAttribute("data-season-level", isSeasonActive ? level : "sade");
+  document.documentElement.style.setProperty("--hero-blur", `${blurPx}px`);
+
+  // Kurum Fotoğrafı yalnızca 'photo' modunda aktif edilir; mevsim modunda saf modern mesh kullanılır
+  const hasCustomPhoto = !isSeasonActive && Boolean(s.bgData && s.bgData.startsWith("data:image/"));
   const topOp = Math.max(0.24, (dim * 0.72) / 100).toFixed(2);
   const botOp = Math.min(0.94, (dim + 34) / 100).toFixed(2);
   const vignetteGrad = `linear-gradient(180deg, rgba(9,27,46,${topOp}) 0%, rgba(9,27,46,${botOp}) 100%)`;
 
   const pinBg = $("pinBgLayer"), pinOv = $("pinBgOverlay");
   if (pinBg) {
-    pinBg.style.backgroundImage = hasBg ? `url("${s.bgData}")` : "";
-    pinBg.classList.toggle("has-photo", hasBg);
+    pinBg.style.backgroundImage = hasCustomPhoto ? `url("${s.bgData}")` : "";
+    pinBg.classList.toggle("has-photo", hasCustomPhoto);
   }
-  if (pinOv) pinOv.style.background = vignetteGrad;
+  if (pinOv) {
+    pinOv.style.background = hasCustomPhoto
+      ? vignetteGrad
+      : "radial-gradient(circle at 50% 25%, rgba(255,255,255,0.06) 0%, rgba(7,18,34,0.42) 100%)";
+  }
 
   const idCard = $("homeIdentityCard"), idBg = $("homeIdentityBg"), idOv = $("homeIdentityOverlay");
   if (idCard && idBg && idOv) {
-    idCard.classList.toggle("has-bg-photo", hasBg);
-    idBg.style.backgroundImage = hasBg ? `url("${s.bgData}")` : "";
+    idCard.classList.toggle("has-bg-photo", hasCustomPhoto);
+    idBg.style.backgroundImage = hasCustomPhoto ? `url("${s.bgData}")` : "";
     idOv.style.background = vignetteGrad;
   }
 
+  // Ana Sayfa Mevsim Kapsülü + İnce SVG İkonu
+  const sPillText = $("homeSeasonPillText");
+  const sPillIco = $("homeSeasonIcon");
+  if (sPillText) sPillText.textContent = isSeasonActive && seasonMeta ? `${seasonMeta.name} Modu` : "Kurumsal Mod";
+  if (sPillIco) sPillIco.innerHTML = SEASON_SVGS[seasonKey] || SEASON_SVGS.photo;
+  if ($("seasonQuickBtn")) $("seasonQuickBtn").classList.toggle("is-active", isSeasonActive);
+
+  // Yoklama & Raporlar Başlıkları (Kurum fotoğrafı modunda fotoğrafı, mevsim modunda saf mesh'i kullanır)
   [["attHeroStrip", "attHeroBg", "attHeroOverlay"], ["repHeroStrip", "repHeroBg", "repHeroOverlay"]].forEach(([cId, bId, oId]) => {
     const cEl = $(cId), bEl = $(bId), oEl = $(oId);
     if (!cEl || !bEl || !oEl) return;
-    cEl.classList.toggle("has-bg-photo", hasBg);
-    bEl.style.backgroundImage = hasBg ? `url("${s.bgData}")` : "";
-    if (hasBg) oEl.style.background = `linear-gradient(135deg, rgba(9,27,46,${Math.max(0.62, dim / 100).toFixed(2)}) 0%, rgba(15,41,66,${Math.min(0.92, (dim + 36) / 100).toFixed(2)}) 100%)`;
+    cEl.classList.toggle("has-bg-photo", hasCustomPhoto);
+    bEl.style.backgroundImage = hasCustomPhoto ? `url("${s.bgData}")` : "";
+    oEl.style.background = hasCustomPhoto
+      ? `linear-gradient(135deg, rgba(9,27,46,${Math.max(0.62, dim / 100).toFixed(2)}) 0%, rgba(15,41,66,${Math.min(0.92, (dim + 36) / 100).toFixed(2)}) 100%)`
+      : "linear-gradient(135deg, rgba(9,27,46,0.16) 0%, rgba(9,27,46,0.34) 100%)";
   });
+
+  syncSeasonCanvas(isSeasonActive ? seasonKey : "", level);
 }
 
 function compressImageFile(file, maxW, maxH, preferPng = false) {
@@ -433,7 +463,7 @@ function pushNavState(tag) {
 
 function handleSmartBack() {
   // 1. Açık sheet/modal varsa kapat
-  for (const mid of ["studentDetailModal", "waConfirmModal", "hocaPickerSheet", "groupPickerSheet", "vakitModal", "yoklamaModal"]) {
+  for (const mid of ["seasonPickerSheet", "studentDetailModal", "waConfirmModal", "hocaPickerSheet", "groupPickerSheet", "vakitModal", "yoklamaModal"]) {
     const el = $(mid);
     if (el && !el.classList.contains("hidden")) {
       el.classList.add("hidden");
@@ -619,6 +649,7 @@ function buildInitialDemoDb() {
       bgData: "",
       bgDim: 42,
       bgBlur: 3,
+      seasonMode: "auto",
       excelFooter: "Hazırlayan / Onaylayan — Medrese İdaresi",
       yoklamaTypes: JSON.parse(JSON.stringify(DEFAULT_YOKLAMA_TYPES))
     },
@@ -680,7 +711,7 @@ function sanitizeDemoSettings(s, role) {
   return {
     schoolName: s.schoolName, slogan: s.slogan || "", timezone: s.timezone,
     defaultTheme: s.defaultTheme || "istanbul", bgPattern: s.bgPattern || "sade",
-    logoData: s.logoData || "", bgData: s.bgData || "", bgDim: Number(s.bgDim != null ? s.bgDim : 42), bgBlur: Number(s.bgBlur != null ? s.bgBlur : 3),
+    logoData: s.logoData || "", bgData: s.bgData || "", bgDim: Number(s.bgDim != null ? s.bgDim : 42), bgBlur: Number(s.bgBlur != null ? s.bgBlur : 3), seasonMode: s.seasonMode || "auto",
     excelFooter: s.excelFooter || "", yoklamaTypes: s.yoklamaTypes, isAdmin: role === "admin"
   };
 }
@@ -692,7 +723,7 @@ function handleDemoApiGet(params) {
       ok: true, schoolName: db.settings.schoolName, slogan: db.settings.slogan || "",
       timezone: db.settings.timezone, defaultTheme: db.settings.defaultTheme || "istanbul",
       bgPattern: db.settings.bgPattern || "sade", logoData: db.settings.logoData || "",
-      bgData: db.settings.bgData || "", bgDim: Number(db.settings.bgDim != null ? db.settings.bgDim : 42), bgBlur: Number(db.settings.bgBlur != null ? db.settings.bgBlur : 3)
+      bgData: db.settings.bgData || "", bgDim: Number(db.settings.bgDim != null ? db.settings.bgDim : 42), bgBlur: Number(db.settings.bgBlur != null ? db.settings.bgBlur : 3), seasonMode: db.settings.seasonMode || "auto"
     };
   }
   const role = params.pin === db.settings.adminPin ? "admin" : (params.pin === db.settings.hocaPin ? "hoca" : null);
@@ -790,6 +821,7 @@ function handleDemoApiPost(payload) {
     if (payload.bgPattern) db.settings.bgPattern = payload.bgPattern;
     if (payload.bgDim !== undefined) db.settings.bgDim = Number(payload.bgDim) || 0;
     if (payload.bgBlur !== undefined) db.settings.bgBlur = Number(payload.bgBlur) || 0;
+    if (payload.seasonMode) db.settings.seasonMode = payload.seasonMode;
     if (payload.excelFooter !== undefined) db.settings.excelFooter = payload.excelFooter;
     if (payload.logoData !== undefined) db.settings.logoData = payload.logoData;
     if (payload.bgData !== undefined) db.settings.bgData = payload.bgData;
@@ -1064,6 +1096,7 @@ function switchMainTab(tabName, skipHistory = false) {
   document.querySelectorAll("[data-tab]").forEach((btn) => {
     btn.classList.toggle("active", btn.getAttribute("data-tab") === tabName);
   });
+  document.body.classList.toggle("on-work-panel", tabName === "yoklama" || tabName === "raporlar");
   if (changed && !skipHistory && tabName !== "home") pushNavState("tab:" + tabName);
   renderActiveTab();
 }
@@ -2483,12 +2516,14 @@ function loadBrandingEditor() {
     bgData: s.bgData || "",
     bgDim: Number(s.bgDim != null ? s.bgDim : 42),
     bgBlur: Number(s.bgBlur != null ? s.bgBlur : 3),
+    seasonMode: s.seasonMode || "auto",
     defaultTheme: s.defaultTheme || "istanbul"
   };
   $("brandSchoolNameInput").value = s.schoolName || "";
   $("brandSloganInput").value = s.slogan || "";
   $("brandBgDimInput").value = String(state.brandingDraft.bgDim);
   $("brandBgBlurInput").value = String(state.brandingDraft.bgBlur);
+  $("brandSeasonModeSelect").value = state.brandingDraft.seasonMode;
   $("brandPatternSelect").value = s.bgPattern || "sade";
   $("brandExcelFooterInput").value = s.excelFooter || "";
   syncBrandingLivePreview();
@@ -2505,22 +2540,33 @@ function syncBrandingLivePreview() {
   if (d.bgData) {
     bgThumb.style.backgroundImage = `url("${d.bgData}")`;
     bgPh.classList.add("hidden");
-    prevBg.style.backgroundImage = `url("${d.bgData}")`;
   } else {
     bgThumb.style.backgroundImage = "";
     bgPh.classList.remove("hidden");
-    prevBg.style.backgroundImage = "";
   }
+  const prevSeason = resolveActiveSeasonKey(d.seasonMode || "auto");
+  const isPrevPhoto = prevSeason === "photo" && Boolean(d.bgData);
+  prevBg.style.backgroundImage = isPrevPhoto ? `url("${d.bgData}")` : "";
   $("brandBgDimVal").textContent = `%${d.bgDim}`;
   $("brandBgBlurVal").textContent = `${d.bgBlur}px`;
-  prevBg.style.filter = `blur(${d.bgBlur}px)`;
+  prevBg.style.filter = isPrevPhoto ? `blur(${d.bgBlur}px)` : "none";
   $("previewBgOverlay").style.opacity = String(Math.max(0.22, (d.bgDim + 16) / 100));
   $("previewSchoolName").textContent = ($("brandSchoolNameInput").value.trim() || "ROWHA SHAHJALAL").toUpperCase();
   $("previewSlogan").textContent = $("brandSloganInput").value.trim() || "İlim • Ahlak • İstikamet";
 
   const miniHero = $("livePhonePreview").querySelector(".mini-hero-preview");
   const themeColor = THEME_META_COLORS[d.defaultTheme] || "#0F2942";
-  if (miniHero) miniHero.style.background = `linear-gradient(155deg, ${themeColor}, #1e476e)`;
+  const previewMeshes = {
+    kis: "radial-gradient(circle at 86% 24%, rgba(125,211,252,0.5), transparent 52%), linear-gradient(135deg, #091b2e, #1d5580)",
+    ilkbahar: "radial-gradient(circle at 86% 72%, rgba(244,114,182,0.48), transparent 52%), linear-gradient(135deg, #0a3c32, #2b7b6e)",
+    yaz: "radial-gradient(circle at 88% 20%, rgba(253,224,128,0.62), transparent 52%), linear-gradient(135deg, #0b223a, #9a6d1c)",
+    sonbahar: "radial-gradient(circle at 86% 68%, rgba(234,88,12,0.55), transparent 52%), linear-gradient(135deg, #101c2e, #9c4616)"
+  };
+  if (miniHero) {
+    miniHero.style.background = (!isPrevPhoto && previewMeshes[prevSeason])
+      ? previewMeshes[prevSeason]
+      : `linear-gradient(155deg, ${themeColor}, #1e476e)`;
+  }
   document.querySelectorAll("[data-brand-theme]").forEach((btn) => {
     btn.classList.toggle("active", btn.getAttribute("data-brand-theme") === d.defaultTheme);
   });
@@ -2857,7 +2903,7 @@ function bindEvents() {
   $("logoutBtn").addEventListener("click", () => {
     try { sessionStorage.removeItem(STORAGE_KEYS.sessionPin); sessionStorage.removeItem(STORAGE_KEYS.sessionRole); } catch (_) {}
     pinBuffer = ""; renderPinDots();
-    $("appShell").classList.add("hidden"); $("pinScreen").classList.remove("hidden");
+    document.body.classList.remove("on-work-panel"); $("appShell").classList.add("hidden"); $("pinScreen").classList.remove("hidden");
   });
 
   // 3. Bento Zen Ana Sayfa Etkileşimleri
@@ -3151,6 +3197,7 @@ function bindEvents() {
 
   $("brandBgDimInput").addEventListener("input", (e) => { state.brandingDraft.bgDim = Number(e.target.value) || 0; syncBrandingLivePreview(); });
   $("brandBgBlurInput").addEventListener("input", (e) => { state.brandingDraft.bgBlur = Number(e.target.value) || 0; syncBrandingLivePreview(); });
+  $("brandSeasonModeSelect").addEventListener("change", (e) => { state.brandingDraft.seasonMode = e.target.value || "auto"; syncBrandingLivePreview(); });
   $("brandSchoolNameInput").addEventListener("input", syncBrandingLivePreview);
   $("brandSloganInput").addEventListener("input", syncBrandingLivePreview);
   document.querySelectorAll("[data-brand-theme]").forEach((btn) => {
@@ -3170,6 +3217,7 @@ function bindEvents() {
         bgPattern: $("brandPatternSelect").value,
         bgDim: state.brandingDraft.bgDim,
         bgBlur: state.brandingDraft.bgBlur,
+        seasonMode: state.brandingDraft.seasonMode,
         excelFooter: $("brandExcelFooterInput").value.trim(),
         logoData: state.brandingDraft.logoData,
         bgData: state.brandingDraft.bgData
@@ -3407,6 +3455,7 @@ async function boot() {
   applyTheme(getEffectiveDeviceTheme(), false, true);
   bindEvents();
   bindV21Events();
+  bindV24SeasonEvents();
   updateOfflineQueueBanner();
 
   try {
@@ -4131,6 +4180,294 @@ function bindV21Events() {
       showToast("Düzenleme geçmişi güncellendi.");
     } catch (err) { showToast("Hata: " + err.message); }
     finally { setLoading(false); }
+  });
+}
+
+
+// ============================================================================
+// v2.4 MOTORU: MODERN CAM MEVSİMLER, TEK CANVAS 60FPS YAĞIŞ & 3 SEVİYE KONTROL
+// ============================================================================
+const SEASONS_META = {
+  ilkbahar: { name: "İlkbahar", desc: "Zümrüt & Bahar Yaprakları" },
+  yaz:      { name: "Yaz",      desc: "Altın Güneş & Işık Huzmesi" },
+  sonbahar: { name: "Sonbahar", desc: "Kehribar & Hazan Yaprakları" },
+  kis:      { name: "Kış",      desc: "Kar Örtüsü & Buz Kristalleri" }
+};
+
+const SEASON_LEVEL_HINTS = {
+  canli: "Kart süslemeleri + tüm sayfalarda hafif atmosferik yağış",
+  hafif: "Sadece kart üstü mevsim süslemeleri (ekstra pil tasarrufu)",
+  sade:  "Sadece mevsim renk paleti (süsleme ve yağış kapalı)"
+};
+
+const SEASON_SVGS = {
+  kis: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><line x1="12" y1="2" x2="12" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/><line x1="19.07" y1="4.93" x2="4.93" y2="19.07"/></svg>`,
+  ilkbahar: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2a4 4 0 0 1 0 7 4 4 0 0 1 0-7z"/><path d="M12 15a4 4 0 0 1 0 7 4 4 0 0 1 0-7z"/><path d="M2 12a4 4 0 0 1 7 0 4 4 0 0 1-7 0z"/><path d="M15 12a4 4 0 0 1 7 0 4 4 0 0 1-7 0z"/></svg>`,
+  yaz: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="4.93" y1="4.93" x2="7.05" y2="7.05"/><line x1="16.95" y1="16.95" x2="19.07" y2="19.07"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/><line x1="4.93" y1="19.07" x2="7.05" y2="16.95"/><line x1="16.95" y1="7.05" x2="19.07" y2="4.93"/></svg>`,
+  sonbahar: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>`,
+  photo: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>`
+};
+
+function getAutoSeasonKey() {
+  const m = getTodayParts().month;
+  if (m >= 3 && m <= 5) return "ilkbahar";
+  if (m >= 6 && m <= 8) return "yaz";
+  if (m >= 9 && m <= 11) return "sonbahar";
+  return "kis";
+}
+
+function getEffectiveSeasonMode() {
+  try {
+    const dev = localStorage.getItem(STORAGE_KEYS.season);
+    if (dev && ["auto", "ilkbahar", "yaz", "sonbahar", "kis", "photo"].includes(dev)) return dev;
+  } catch (_) {}
+  const inst = state.settings && state.settings.seasonMode;
+  if (inst && ["auto", "ilkbahar", "yaz", "sonbahar", "kis", "photo"].includes(inst)) return inst;
+  return "auto";
+}
+
+function resolveActiveSeasonKey(modeOverride = "") {
+  const mode = modeOverride || getEffectiveSeasonMode();
+  if (mode === "photo") return "photo";
+  if (SEASONS_META[mode]) return mode;
+  return getAutoSeasonKey();
+}
+
+function getSeasonEffectLevel() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEYS.seasonLevel);
+    if (raw && ["canli", "hafif", "sade"].includes(raw)) return raw;
+  } catch (_) {}
+  return "canli";
+}
+
+// ---------- TEK CANVAS 60FPS HAFİF ATMOSFERİK YAĞIŞ MOTORU ----------
+const seasonEngine = {
+  rafId: 0,
+  season: "",
+  particles: [],
+  w: 0,
+  h: 0,
+  lastTs: 0
+};
+
+function resizeSeasonCanvas() {
+  const cvs = $("seasonCanvas");
+  if (!cvs) return;
+  const dpr = Math.min(1.5, window.devicePixelRatio || 1);
+  seasonEngine.w = window.innerWidth;
+  seasonEngine.h = window.innerHeight;
+  cvs.width = Math.floor(seasonEngine.w * dpr);
+  cvs.height = Math.floor(seasonEngine.h * dpr);
+  const ctx = cvs.getContext("2d");
+  if (ctx) ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+
+function makeSeasonParticle(seasonKey, randomY = true) {
+  const w = seasonEngine.w || window.innerWidth || 400;
+  const h = seasonEngine.h || window.innerHeight || 700;
+  const isYaz = seasonKey === "yaz";
+  const base = {
+    x: Math.random() * w,
+    y: randomY ? Math.random() * h : (isYaz ? h + 14 : -16),
+    phase: Math.random() * Math.PI * 2,
+    swayAmp: 0.35 + Math.random() * 0.65,
+    rot: Math.random() * Math.PI * 2,
+    rotSpd: (Math.random() - 0.5) * 0.032
+  };
+  if (seasonKey === "kis") {
+    return { ...base, r: 1.8 + Math.random() * 3.4, vy: 0.55 + Math.random() * 1.1, vx: (Math.random() - 0.5) * 0.35, alpha: 0.5 + Math.random() * 0.45, star: Math.random() < 0.25 };
+  }
+  if (seasonKey === "ilkbahar") {
+    const palette = ["#fbcfe8", "#f9a8d4", "#fce7f3", "#f472b6"];
+    return { ...base, r: 4.5 + Math.random() * 4.5, vy: 0.48 + Math.random() * 0.85, vx: 0.25 + Math.random() * 0.45, alpha: 0.52 + Math.random() * 0.36, color: palette[Math.floor(Math.random() * palette.length)] };
+  }
+  if (seasonKey === "sonbahar") {
+    const palette = ["#d97706", "#ea580c", "#f59e0b", "#b45309", "#c2410c"];
+    return { ...base, r: 5.5 + Math.random() * 5, vy: 0.62 + Math.random() * 1.0, vx: 0.35 + Math.random() * 0.55, alpha: 0.55 + Math.random() * 0.35, color: palette[Math.floor(Math.random() * palette.length)] };
+  }
+  // Yaz: Altın ışık zerrecikleri
+  return { ...base, r: 1.8 + Math.random() * 3.2, vy: -(0.22 + Math.random() * 0.45), vx: (Math.random() - 0.5) * 0.28, alpha: 0.32 + Math.random() * 0.42 };
+}
+
+function drawSeasonFrame(ts) {
+  seasonEngine.rafId = 0;
+  if (document.hidden || !seasonEngine.season) return;
+  const cvs = $("seasonCanvas");
+  if (!cvs) return;
+  const ctx = cvs.getContext("2d");
+  if (!ctx) return;
+
+  const dt = seasonEngine.lastTs ? Math.min(2.2, (ts - seasonEngine.lastTs) / 16.67) : 1;
+  seasonEngine.lastTs = ts;
+  const { w, h, season, particles } = seasonEngine;
+
+  ctx.clearRect(0, 0, w, h);
+
+  for (let i = 0; i < particles.length; i++) {
+    const p = particles[i];
+    p.phase += 0.018 * dt;
+    p.x += (p.vx + Math.sin(p.phase) * p.swayAmp) * dt;
+    p.y += p.vy * dt;
+    p.rot += p.rotSpd * dt;
+
+    if (season === "yaz") {
+      if (p.y < -18) { p.y = h + 14; p.x = Math.random() * w; }
+    } else if (p.y > h + 20) {
+      p.y = -16; p.x = Math.random() * w;
+    }
+    if (p.x > w + 20) p.x = -16;
+    if (p.x < -20) p.x = w + 16;
+
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    if (season === "kis") {
+      ctx.globalAlpha = p.alpha;
+      if (p.star) {
+        ctx.rotate(p.rot);
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 1.1;
+        for (let k = 0; k < 3; k++) {
+          ctx.beginPath(); ctx.moveTo(-p.r, 0); ctx.lineTo(p.r, 0); ctx.stroke();
+          ctx.rotate(Math.PI / 3);
+        }
+      } else {
+        ctx.fillStyle = "#ffffff";
+        ctx.shadowColor = "rgba(147, 197, 253, 0.7)";
+        ctx.shadowBlur = 4;
+        ctx.beginPath(); ctx.arc(0, 0, p.r, 0, Math.PI * 2); ctx.fill();
+      }
+    } else if (season === "ilkbahar") {
+      ctx.rotate(p.rot);
+      ctx.globalAlpha = p.alpha;
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, p.r, p.r * 0.54, 0, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (season === "sonbahar") {
+      ctx.rotate(p.rot);
+      ctx.globalAlpha = p.alpha;
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.moveTo(0, -p.r);
+      ctx.quadraticCurveTo(p.r * 0.85, -p.r * 0.2, 0, p.r);
+      ctx.quadraticCurveTo(-p.r * 0.85, -p.r * 0.2, 0, -p.r);
+      ctx.fill();
+    } else if (season === "yaz") {
+      const pulse = 0.65 + 0.35 * Math.sin(p.phase * 1.6);
+      ctx.globalAlpha = p.alpha * pulse;
+      const g = ctx.createRadialGradient(0, 0, 0.2, 0, 0, p.r * 2.1);
+      g.addColorStop(0, "rgba(254, 243, 199, 0.95)");
+      g.addColorStop(0.5, "rgba(245, 158, 11, 0.45)");
+      g.addColorStop(1, "rgba(245, 158, 11, 0)");
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(0, 0, p.r * 2.1, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  seasonEngine.rafId = requestAnimationFrame(drawSeasonFrame);
+}
+
+function stopSeasonCanvas() {
+  if (seasonEngine.rafId) { cancelAnimationFrame(seasonEngine.rafId); seasonEngine.rafId = 0; }
+  seasonEngine.season = "";
+  seasonEngine.particles = [];
+  const cvs = $("seasonCanvas");
+  if (cvs) {
+    const ctx = cvs.getContext("2d");
+    if (ctx) ctx.clearRect(0, 0, cvs.width, cvs.height);
+  }
+}
+
+function syncSeasonCanvas(seasonKey, level) {
+  const prefersReduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!seasonKey || !SEASONS_META[seasonKey] || level !== "canli" || prefersReduced) {
+    stopSeasonCanvas();
+    return;
+  }
+  resizeSeasonCanvas();
+  const count = window.innerWidth < 768 ? 24 : 38;
+  if (seasonEngine.season !== seasonKey || seasonEngine.particles.length !== count) {
+    seasonEngine.season = seasonKey;
+    seasonEngine.particles = Array.from({ length: count }, () => makeSeasonParticle(seasonKey, true));
+  }
+  if (!seasonEngine.rafId && !document.hidden) {
+    seasonEngine.lastTs = 0;
+    seasonEngine.rafId = requestAnimationFrame(drawSeasonFrame);
+  }
+}
+
+function openSeasonPickerSheet() {
+  const mode = getEffectiveSeasonMode();
+  const level = getSeasonEffectLevel();
+  const autoKey = getAutoSeasonKey();
+  const autoName = SEASONS_META[autoKey] ? SEASONS_META[autoKey].name : "Kış";
+  if ($("spAutoDesc")) $("spAutoDesc").textContent = `Şu an otomatik: ${autoName}`;
+  $("seasonPickerGrid").querySelectorAll("[data-pick-season]").forEach((btn) => {
+    btn.classList.toggle("active", btn.getAttribute("data-pick-season") === mode);
+  });
+  if ($("seasonLevelSeg")) {
+    $("seasonLevelSeg").querySelectorAll("[data-season-level]").forEach((btn) => {
+      btn.classList.toggle("active", btn.getAttribute("data-season-level") === level);
+    });
+  }
+  if ($("seasonLevelHint")) $("seasonLevelHint").textContent = SEASON_LEVEL_HINTS[level] || "";
+  $("seasonPickerSheet").classList.remove("hidden");
+  pushNavState("sheet:season");
+}
+
+function bindV24SeasonEvents() {
+  if ($("seasonQuickBtn")) $("seasonQuickBtn").addEventListener("click", openSeasonPickerSheet);
+  if ($("homeSeasonPill")) $("homeSeasonPill").addEventListener("click", openSeasonPickerSheet);
+  if ($("closeSeasonSheetBtn")) $("closeSeasonSheetBtn").addEventListener("click", () => $("seasonPickerSheet").classList.add("hidden"));
+
+  if ($("seasonPickerGrid")) {
+    $("seasonPickerGrid").addEventListener("click", (e) => {
+      const card = e.target.closest("[data-pick-season]");
+      if (!card) return;
+      const picked = card.getAttribute("data-pick-season");
+      try { localStorage.setItem(STORAGE_KEYS.season, picked); } catch (_) {}
+      $("seasonPickerGrid").querySelectorAll("[data-pick-season]").forEach((b) => b.classList.toggle("active", b === card));
+      applyBrandingToDom();
+      const resolved = resolveActiveSeasonKey();
+      const lbl = picked === "auto"
+        ? `Otomatik Mevsim (${SEASONS_META[resolved].name}) aktif`
+        : (picked === "photo" ? "Kurum Fotoğrafı modu aktif" : `${SEASONS_META[resolved].name} teması aktif`);
+      showToast(lbl);
+      $("seasonPickerSheet").classList.add("hidden");
+    });
+  }
+
+  if ($("seasonLevelSeg")) {
+    $("seasonLevelSeg").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-season-level]");
+      if (!btn) return;
+      const lvl = btn.getAttribute("data-season-level");
+      try { localStorage.setItem(STORAGE_KEYS.seasonLevel, lvl); } catch (_) {}
+      $("seasonLevelSeg").querySelectorAll("[data-season-level]").forEach((b) => b.classList.toggle("active", b === btn));
+      if ($("seasonLevelHint")) $("seasonLevelHint").textContent = SEASON_LEVEL_HINTS[lvl] || "";
+      applyBrandingToDom();
+      const names = { canli: "Canlı mod: Kart süslemeleri + hafif yağış aktif", hafif: "Hafif mod: Sadece kart süslemeleri aktif", sade: "Sade mod: Süsleme ve yağış kapatıldı" };
+      showToast(names[lvl] || "Efekt seviyesi güncellendi.");
+    });
+  }
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+      if (seasonEngine.rafId) { cancelAnimationFrame(seasonEngine.rafId); seasonEngine.rafId = 0; }
+    } else if (seasonEngine.season && getSeasonEffectLevel() === "canli") {
+      seasonEngine.lastTs = 0;
+      seasonEngine.rafId = requestAnimationFrame(drawSeasonFrame);
+    }
+  });
+
+  let resizeTimer = 0;
+  window.addEventListener("resize", () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+      if (seasonEngine.season) syncSeasonCanvas(seasonEngine.season, getSeasonEffectLevel());
+    }, 180);
   });
 }
 
