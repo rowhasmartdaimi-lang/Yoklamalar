@@ -1,5 +1,5 @@
 /* ============================================================================
-   TALEBE YOKLAMA ONLINE SİSTEMİ — frontend/app.js (v=ty4 / v2.1 Bento Zen + Pano PDF + Detay Kartı + Dönem Sonu)
+   TALEBE YOKLAMA ONLINE SİSTEMİ — frontend/app.js (v=ty5 / v2.1.1 Bento Zen + Pano PDF + Detay Kartı + Dönem Sonu)
    GitHub Pages (Statik) + Google Apps Script (Google Sheets)
    ============================================================================ */
 
@@ -1522,7 +1522,6 @@ function updateLiveCounters(visibleList, typeObj) {
   const pct = total ? Math.round((marked / total) * 100) : 0;
   $("attProgressFill").style.width = `${pct}%`;
 
-  const tObj = typeObj || getYoklamaType(state.selectedTypeId);
   const sObj = tObj && tObj.sessions.find((s) => s.id === state.selectedSessionId);
   $("saveBarTitle").textContent = `${marked} / ${total} İşaretlendi`;
   $("saveBarSub").textContent = `${sObj ? sObj.name : ""} • ${formatDateSlim(state.selectedDate)}`;
@@ -3937,7 +3936,7 @@ function exportMadingPdf() {
     document.getElementById("chkHonor").addEventListener("change", function(e){ document.getElementById("secHonor").classList.toggle("hide-sec", !e.target.checked); });
     document.getElementById("chkGroups").addEventListener("change", function(e){ document.getElementById("secGroups").classList.toggle("hide-sec", !e.target.checked); });
     document.getElementById("chkPage2").addEventListener("change", function(e){ document.getElementById("secPage2").classList.toggle("hide-sec", !e.target.checked); });
-  </script>
+  <\/script>
 </body>
 </html>`;
 
