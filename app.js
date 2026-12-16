@@ -1,5 +1,5 @@
 /* ============================================================================
-   TALEBE YOKLAMA ONLINE SİSTEMİ — frontend/app.js (v=ty8 / v2.4 Modern Cam & Canlı Atmosferik Mevsimler Bento Zen + Pano PDF + Detay Kartı + Dönem Sonu)
+   TALEBE YOKLAMA ONLINE SİSTEMİ — frontend/app.js (v=ty9 / v2.4.1 Modern Cam & Canlı Atmosferik Mevsimler Bento Zen + Pano PDF + Detay Kartı + Dönem Sonu)
    GitHub Pages (Statik) + Google Apps Script (Google Sheets)
    ============================================================================ */
 
@@ -4326,33 +4326,71 @@ function drawSeasonFrame(ts) {
       if (p.star) {
         ctx.rotate(p.rot);
         ctx.strokeStyle = "#ffffff";
-        ctx.lineWidth = 1.1;
-        for (let k = 0; k < 3; k++) {
-          ctx.beginPath(); ctx.moveTo(-p.r, 0); ctx.lineTo(p.r, 0); ctx.stroke();
+        ctx.lineWidth = 1.15;
+        ctx.lineCap = "round";
+        const sr = p.r * 1.45;
+        for (let k = 0; k < 6; k++) {
+          ctx.beginPath();
+          ctx.moveTo(0, 0); ctx.lineTo(0, -sr);
+          ctx.moveTo(0, -sr * 0.58); ctx.lineTo(sr * 0.28, -sr * 0.82);
+          ctx.moveTo(0, -sr * 0.58); ctx.lineTo(-sr * 0.28, -sr * 0.82);
+          ctx.stroke();
           ctx.rotate(Math.PI / 3);
         }
       } else {
-        ctx.fillStyle = "#ffffff";
-        ctx.shadowColor = "rgba(147, 197, 253, 0.7)";
-        ctx.shadowBlur = 4;
-        ctx.beginPath(); ctx.arc(0, 0, p.r, 0, Math.PI * 2); ctx.fill();
+        const g = ctx.createRadialGradient(0, 0, 0.2, 0, 0, p.r * 1.3);
+        g.addColorStop(0, "rgba(255,255,255,0.98)");
+        g.addColorStop(0.6, "rgba(224,242,254,0.65)");
+        g.addColorStop(1, "rgba(186,230,253,0)");
+        ctx.fillStyle = g;
+        ctx.beginPath(); ctx.arc(0, 0, p.r * 1.3, 0, Math.PI * 2); ctx.fill();
       }
     } else if (season === "ilkbahar") {
+      // Gerçekçi 3D süzülen çentikli kiraz çiçeği yaprağı
       ctx.rotate(p.rot);
+      ctx.scale(1, 0.52 + 0.48 * Math.abs(Math.cos(p.phase * 1.3)));
       ctx.globalAlpha = p.alpha;
-      ctx.fillStyle = p.color;
+      const pr = p.r * 1.1;
+      const g = ctx.createLinearGradient(-pr, -pr, pr, pr);
+      g.addColorStop(0, "#fff1f5");
+      g.addColorStop(0.55, p.color);
+      g.addColorStop(1, "#f472b6");
+      ctx.fillStyle = g;
       ctx.beginPath();
-      ctx.ellipse(0, 0, p.r, p.r * 0.54, 0, 0, Math.PI * 2);
+      ctx.moveTo(0, pr);
+      ctx.bezierCurveTo(pr * 0.95, pr * 0.45, pr * 0.95, -pr * 0.65, pr * 0.22, -pr);
+      ctx.lineTo(0, -pr * 0.62);
+      ctx.lineTo(-pr * 0.22, -pr);
+      ctx.bezierCurveTo(-pr * 0.95, -pr * 0.65, -pr * 0.95, pr * 0.45, 0, pr);
+      ctx.closePath();
       ctx.fill();
     } else if (season === "sonbahar") {
+      // Gerçekçi 5 uçlu çınar/akçaağaç hazan yaprağı + 3D dönme
       ctx.rotate(p.rot);
+      ctx.scale(1, 0.55 + 0.45 * Math.abs(Math.cos(p.phase * 1.1)));
       ctx.globalAlpha = p.alpha;
+      const lr = p.r * 1.05;
       ctx.fillStyle = p.color;
       ctx.beginPath();
-      ctx.moveTo(0, -p.r);
-      ctx.quadraticCurveTo(p.r * 0.85, -p.r * 0.2, 0, p.r);
-      ctx.quadraticCurveTo(-p.r * 0.85, -p.r * 0.2, 0, -p.r);
+      ctx.moveTo(0, -lr);
+      ctx.lineTo(lr * 0.24, -lr * 0.42);
+      ctx.lineTo(lr * 0.88, -lr * 0.52);
+      ctx.lineTo(lr * 0.48, -lr * 0.06);
+      ctx.lineTo(lr * 0.92, lr * 0.28);
+      ctx.lineTo(lr * 0.3, lr * 0.38);
+      ctx.lineTo(lr * 0.36, lr * 0.78);
+      ctx.lineTo(0, lr * 0.52);
+      ctx.lineTo(-lr * 0.36, lr * 0.78);
+      ctx.lineTo(-lr * 0.3, lr * 0.38);
+      ctx.lineTo(-lr * 0.92, lr * 0.28);
+      ctx.lineTo(-lr * 0.48, -lr * 0.06);
+      ctx.lineTo(-lr * 0.88, -lr * 0.52);
+      ctx.lineTo(-lr * 0.24, -lr * 0.42);
+      ctx.closePath();
       ctx.fill();
+      ctx.strokeStyle = "rgba(254, 243, 199, 0.55)";
+      ctx.lineWidth = 0.7;
+      ctx.beginPath(); ctx.moveTo(0, -lr * 0.75); ctx.lineTo(0, lr * 0.95); ctx.stroke();
     } else if (season === "yaz") {
       const pulse = 0.65 + 0.35 * Math.sin(p.phase * 1.6);
       ctx.globalAlpha = p.alpha * pulse;
