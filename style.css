@@ -1,5 +1,5 @@
 /* ==========================================================================
-   TALEBE YOKLAMA ONLINE SİSTEMİ — style.css (v=ty9 / v2.4.1 Modern Cam & Canlı Mevsim Temaları Modern İstanbul Glass & Bento Bento Zen Premium)
+   TALEBE YOKLAMA ONLINE SİSTEMİ — style.css (v=ty10 / v2.5 Hoca Foto + WA Kart + İzin Takibi Modern Cam & Canlı Mevsim Temaları Modern İstanbul Glass & Bento Bento Zen Premium)
    Apple / Linear / Modern İstanbul Estetiği • 5 Tema • %0 Emoji • 60fps
    ========================================================================== */
 
@@ -2631,4 +2631,262 @@ body[data-season="sonbahar"]:not([data-season-level="sade"]) .session-tab.active
   .hero-modern-v24 { padding: 24px 26px 22px; }
   .hero-modern-v24 .home-school-title { font-size: 1.38rem; }
   .season-picker-grid { grid-template-columns: repeat(3, 1fr); }
+}
+/* ==========================================================================
+   v2.5 (ty10) HOCA PROFİL FOTOĞRAFI, WHATSAPP GÖRSEL KART & TOPLU İZİN
+   ========================================================================== */
+
+/* 1. Hoca Altın Çerçeveli Yuvarlak Avatar (Tüm Ekranlarda Bütünleşik) */
+.hoca-av-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+  display: block;
+}
+.sheet-avatar.has-photo,
+.tile-hoca-av.has-photo,
+.chip-avatar.has-photo,
+.manage-hoca-av.has-photo,
+.rep-hoca-av.has-photo {
+  padding: 0;
+  overflow: hidden;
+  border: 2px solid var(--gold);
+  box-shadow: 0 3px 10px rgba(201, 151, 56, 0.24);
+  background: var(--primary);
+}
+.manage-hoca-row-left {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+}
+.manage-hoca-av {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: var(--primary);
+  color: #f6df98;
+  border: 1.5px solid var(--gold-light);
+  font-size: 0.78rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.rep-hoca-av {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: var(--primary);
+  color: #f6df98;
+  border: 1.5px solid var(--gold-light);
+  font-size: 0.68rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  margin-right: 8px;
+}
+
+/* Hoca Fotoğraf Yükleme & Kadraj Düzenleyici */
+.hoca-photo-editor {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 14px;
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+.hoca-photo-ring {
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: var(--primary);
+  color: #f6df98;
+  border: 2.5px solid var(--gold);
+  box-shadow: 0 5px 16px rgba(15, 41, 66, 0.16);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.15rem;
+  font-weight: 800;
+  overflow: hidden;
+}
+.hoca-photo-ring img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.hoca-photo-controls {
+  flex: 1;
+  min-width: 190px;
+}
+.hoca-photo-btn-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 4px;
+}
+.hoca-photo-btn-row .upload-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+.hoca-crop-sliders {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--border-strong);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.crop-mini-row {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+/* 2. Ana Sayfa & Raporlar Günlük Genel Özet (WA) Butonları */
+.smart-cta-meta-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 0 2px;
+}
+.btn-daily-wa-mini {
+  border: 1px solid var(--border-strong);
+  background: var(--surface-soft);
+  color: var(--text-strong);
+  border-radius: 99px;
+  padding: 4px 10px;
+  font-size: 0.7rem;
+  font-weight: 800;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: background 0.14s ease, border-color 0.14s ease;
+}
+.btn-daily-wa-mini:hover {
+  border-color: var(--gold);
+  background: var(--gold-soft);
+}
+.btn-hero-wa {
+  background: rgba(16, 185, 129, 0.22);
+  color: #ecfdf5;
+  border: 1px solid rgba(110, 231, 183, 0.52);
+  border-radius: 11px;
+  padding: 8px 12px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.btn-hero-wa:active { background: rgba(16, 185, 129, 0.35); }
+
+/* 3. WhatsApp Paylaşım Penceresi (Foto Kartı PNG | Metin Sekmesi) */
+.wa-mode-seg {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  padding: 4px;
+  margin-bottom: 12px;
+}
+.wa-mode-btn {
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  border-radius: 9px;
+  padding: 8px 10px;
+  font-size: 0.79rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background 0.14s ease, color 0.14s ease;
+}
+.wa-mode-btn.active {
+  background: var(--primary);
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgba(15, 41, 66, 0.18);
+}
+.wa-img-preview-wrap {
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 10px;
+  margin-bottom: 12px;
+  display: flex;
+  justify-content: center;
+  max-height: 310px;
+  overflow-y: auto;
+}
+.wa-card-preview-img {
+  width: 100%;
+  max-width: 310px;
+  height: auto;
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(15, 41, 66, 0.14);
+  display: block;
+}
+.wa-sub-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.wa-sub-actions .btn-outline-sm {
+  width: 100%;
+  justify-content: center;
+  padding: 9px 10px;
+}
+
+/* 4. Otomatik İzin / Revir Etiketi & Ayarlar Ayırıcı */
+.auto-leave-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 99px;
+  font-size: 0.64rem;
+  font-weight: 800;
+  background: var(--st-i-bg);
+  color: var(--st-i-tx);
+  border: 1px solid var(--st-i-bd);
+  margin-left: 5px;
+  vertical-align: middle;
+}
+.leave-badge {
+  display: inline-flex;
+  padding: 2px 8px;
+  border-radius: 99px;
+  font-size: 0.68rem;
+  font-weight: 800;
+}
+.leave-badge.is-i { background: var(--st-i-bg); color: var(--st-i-tx); }
+.leave-badge.is-h { background: var(--st-h-bg); color: var(--st-h-tx); }
+.settings-divider {
+  height: 1px;
+  background: var(--border);
+  margin: 6px 0;
 }

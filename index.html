@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=ty9" />
+  <link rel="stylesheet" href="style.css?v=ty10" />
 </head>
 <body data-theme="istanbul" data-pattern="sade" data-season="kis" data-season-level="canli">
   <canvas id="seasonCanvas" class="season-canvas" aria-hidden="true"></canvas>
@@ -195,7 +195,13 @@
                 <span id="homeStartCtaTitle">Yoklamayı Başlat</span>
                 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
               </button>
-              <div id="homeStartCtaSub" class="cta-hoca-caption">Hoca seçilerek başlanır</div>
+              <div class="smart-cta-meta-row">
+                <span id="homeStartCtaSub" class="cta-hoca-caption">Hoca seçilerek başlanır</span>
+                <button type="button" id="homeDailyWaBtn" class="btn-daily-wa-mini" title="Bugünkü Tüm Vakitlerin WhatsApp Özeti (Foto / Metin)">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
+                  <span>Günlük Özet (WA)</span>
+                </button>
+              </div>
             </div>
           </div>
 
@@ -386,6 +392,10 @@
                 <button type="button" class="pseg-btn" data-period="yillik">Yıllık</button>
               </div>
               <div class="report-export-btns">
+                <button type="button" id="repDailyWaBtn" class="btn-hero-wa" title="Günlük Genel Özet Kartı (WhatsApp Foto / Metin)">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
+                  <span>Günlük WA</span>
+                </button>
                 <button type="button" id="exportPdfBtn" class="btn-hero-pdf" title="Mading / Duyuru Panosu İçin A4 PDF">
                   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
                   <span>Pano PDF</span>
@@ -632,6 +642,11 @@
                 <span class="ios-row-txt"><strong>Hocalar &amp; Gruplar (<span id="mobHocaBadge">0</span>)</strong><small>Seçim kartları ve grup hocası ataması</small></span>
                 <span class="ios-chev">›</span>
               </button>
+              <button type="button" class="ios-menu-row" data-atab="leaves">
+                <span class="ios-row-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></span>
+                <span class="ios-row-txt"><strong>İzin &amp; Revir (<span id="mobLeaveBadge">0</span>)</strong><small>Çok günlük evci, izinli &amp; revir kaydı</small></span>
+                <span class="ios-chev">›</span>
+              </button>
               <button type="button" class="ios-menu-row" data-atab="term">
                 <span class="ios-row-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg></span>
                 <span class="ios-row-txt"><strong>Dönem Sonu &amp; Arşiv</strong><small>Toplu grup yükseltme ve mezun arşivi</small></span>
@@ -679,6 +694,10 @@
             <button type="button" class="side-nav-btn" data-atab="hocas">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
               <span>Hocalar &amp; Gruplar</span>
+            </button>
+            <button type="button" class="side-nav-btn" data-atab="leaves">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="M9 16l2 2 4-4"/></svg>
+              <span>İzin &amp; Revir</span>
             </button>
             <button type="button" class="side-nav-btn" data-atab="term">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
@@ -901,9 +920,12 @@
             <!-- ALT PANEL 4: MASTER TALEBE YÖNETİMİ -->
             <div id="atabStudents" class="admin-subpanel hidden">
               <div class="bento-card">
-                <div class="panel-row-between" style="margin-bottom:6px;">
+                <div class="panel-row-between" style="margin-bottom:6px;gap:8px;flex-wrap:wrap;">
                   <h3 id="stuFormTitle">Tekli veya Toplu Talebe Ekle</h3>
-                  <button type="button" id="cancelEditStuBtn" class="btn-outline-sm hidden">İptal</button>
+                  <div style="display:flex;gap:6px;align-items:center;">
+                    <button type="button" id="exportMasterBackupBtn1" class="btn-outline-sm" title="Tüm Talebe, Hoca, İzin ve Ayarların Excel Yedeği">Master Yedek (.xlsx)</button>
+                    <button type="button" id="cancelEditStuBtn" class="btn-outline-sm hidden">İptal</button>
+                  </div>
                 </div>
                 <form id="addStudentForm" class="inline-form-grid stu-form-5">
                   <input type="hidden" id="editStuId" />
@@ -951,6 +973,36 @@
                 <p class="card-sub">Bir hocaya sorumlu olduğu grupları atadığınızda, Grup bazlı yoklamalarda o grup seçilince hoca otomatik olarak <strong>Yoklamayı Alan</strong> olur.</p>
                 <form id="addHocaForm" class="hoca-edit-form">
                   <input type="hidden" id="editHocaId" />
+
+                  <!-- Hoca Profil Fotoğrafı Yükleme & Kadraj Ayarı (v2.5) -->
+                  <div class="hoca-photo-editor">
+                    <div class="hoca-photo-ring" id="hocaPhotoPreview">
+                      <span id="hocaPhotoFallback">H</span>
+                    </div>
+                    <div class="hoca-photo-controls">
+                      <div class="hoca-photo-btn-row">
+                        <label for="hocaPhotoInput" class="btn-outline-sm upload-trigger">
+                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                          <span>Fotoğraf Yükle</span>
+                        </label>
+                        <input type="file" id="hocaPhotoInput" accept="image/*" hidden />
+                        <button type="button" id="hocaPhotoRemoveBtn" class="link-danger-xs hidden">Kaldır</button>
+                      </div>
+                      <small class="field-hint">Otomatik kare kesilir ve hafifletilir (~6 KB). İsteğe bağlıdır.</small>
+
+                      <div id="hocaCropSliders" class="hoca-crop-sliders hidden">
+                        <label class="crop-mini-row">
+                          <span>Yakınlaştır</span>
+                          <input type="range" id="hocaCropZoom" min="100" max="220" value="100" class="modern-slider" />
+                        </label>
+                        <label class="crop-mini-row">
+                          <span>Dikey Konum</span>
+                          <input type="range" id="hocaCropY" min="-50" max="50" value="-8" class="modern-slider" />
+                        </label>
+                      </div>
+                    </div>
+                  </div>
+
                   <div class="inline-form-grid hoca-form">
                     <input type="text" id="newHocaName" placeholder="Hoca Adı (Örn: Yusuf Hoca) *" required />
                     <input type="text" id="newHocaRole" placeholder="Görev / Not (Örn: Hafızlık Hocası)" />
@@ -970,11 +1022,61 @@
               </div>
             </div>
 
+            <!-- ALT PANEL 5B: TOPLU İZİN / EVCİ & REVİR TAKİBİ (v2.5) -->
+            <div id="atabLeaves" class="admin-subpanel hidden">
+              <div class="bento-card" style="margin-bottom:14px;">
+                <div class="panel-head-block">
+                  <h3>Çok Günlük İzin / Evci &amp; Revir Tanımla</h3>
+                  <p class="card-sub">Tarih aralığı girildiğinde ilgili talebe o günlerin tüm vakit yoklamalarında otomatik olarak <strong>İzinli</strong> veya <strong>Hasta</strong> işaretlenir.</p>
+                </div>
+                <form id="leaveForm" class="settings-form" style="margin-top:8px;">
+                  <div class="form-row-2">
+                    <div class="form-field">
+                      <label for="leaveStudentSelect">Talebe Seçiniz *</label>
+                      <select id="leaveStudentSelect" required></select>
+                    </div>
+                    <div class="form-field">
+                      <label for="leaveStatusSelect">Durum Türü</label>
+                      <select id="leaveStatusSelect">
+                        <option value="I">İzinli / Evci</option>
+                        <option value="H">Hasta / Revir</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div class="form-row-2">
+                    <div class="form-field">
+                      <label for="leaveStartInput">Başlangıç Tarihi *</label>
+                      <input type="date" id="leaveStartInput" required />
+                    </div>
+                    <div class="form-field">
+                      <label for="leaveEndInput">Bitiş Tarihi *</label>
+                      <input type="date" id="leaveEndInput" required />
+                    </div>
+                  </div>
+                  <div class="form-field">
+                    <label for="leaveNoteInput">Açıklama (Örn: Evci, Memleket İzni, Revirde)</label>
+                    <input type="text" id="leaveNoteInput" maxlength="100" placeholder="Evci izni / Revirde" />
+                  </div>
+                  <div>
+                    <button type="submit" class="btn-navy-gold">İzin Kaydını Ekle</button>
+                  </div>
+                </form>
+              </div>
+
+              <div class="bento-card">
+                <h3>Aktif &amp; Kayıtlı İzinler (<span id="adminLeaveCount">0</span>)</h3>
+                <div id="adminLeavesList" class="manage-list"></div>
+              </div>
+            </div>
+
             <!-- ALT PANEL 6: DÖNEM SONU & MEZUN ARŞİVİ -->
             <div id="atabTerm" class="admin-subpanel hidden">
               <div class="bento-card" style="margin-bottom:14px;">
                 <div class="panel-head-block">
-                  <h3>Toplu Grup / Nevi Yükseltme (Yeni Eğitim Dönemi)</h3>
+                  <div class="panel-row-between" style="margin-bottom:4px;gap:8px;flex-wrap:wrap;">
+                    <h3>Toplu Grup / Nevi Yükseltme (Yeni Eğitim Dönemi)</h3>
+                    <button type="button" id="exportMasterBackupBtn2" class="btn-outline-sm">Dönem Öncesi Master Yedek (.xlsx)</button>
+                  </div>
                   <p class="card-sub">Aktif talebeleri tek seferde bir üst gruba veya yeni bir neviye taşıyın. Geçmiş yılların yoklama kayıtları bozulmaz.</p>
                 </div>
                 <form id="promoteGroupForm" class="settings-form" style="margin-top:8px;">
@@ -1058,6 +1160,25 @@
                       <label for="setAdminPinInput">Yeni Yönetici PIN (Değiştirmek istemiyorsanız boş bırakın)</label>
                       <input type="password" inputmode="numeric" maxlength="8" id="setAdminPinInput" placeholder="En az 4 hane" />
                     </div>
+                  </div>
+                  <div class="settings-divider"></div>
+                  <div class="panel-head-block" style="margin-bottom:2px;">
+                    <h4 style="margin:0;font-size:0.9rem;color:var(--text-strong);">Kritik Takip &amp; Hızlı Açıklama Kuralları</h4>
+                    <p class="card-sub">Ana sayfadaki devamsızlık uyarı eşiğini ve yoklama ekranındaki hızlı açıklama etiketlerini medresenize göre özelleştirin.</p>
+                  </div>
+                  <div class="form-row-2">
+                    <div class="form-field">
+                      <label for="setCritConsecInput">Peş Peşe "Yok" Uyarı Eşiği (Vakit)</label>
+                      <input type="number" id="setCritConsecInput" min="1" max="20" value="3" />
+                    </div>
+                    <div class="form-field">
+                      <label for="setCritWeeklyInput">Haftalık Toplam "Yok" Uyarı Eşiği</label>
+                      <input type="number" id="setCritWeeklyInput" min="1" max="35" value="5" />
+                    </div>
+                  </div>
+                  <div class="form-field">
+                    <label for="setQuickNotesInput">Hızlı Açıklama Etiketleri (Virgülle ayırın)</label>
+                    <input type="text" id="setQuickNotesInput" placeholder="Eve gitti, Revirde, Geç kaldı, Veli izinli, Memlekette" />
                   </div>
                   <div>
                     <button type="submit" class="btn-navy-gold">Ayarları Kaydet</button>
@@ -1218,7 +1339,7 @@
       <div class="sheet-handle"></div>
       <div class="wa-confirm-hero">
         <div class="wa-check-circle">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
         </div>
         <div>
           <strong id="waConfirmTitle">Yoklama Kaydedildi</strong>
@@ -1226,16 +1347,31 @@
         </div>
       </div>
 
-      <div class="wa-btn-stack">
-        <button type="button" id="shareWaBtn" class="btn-wa-solid">WhatsApp ile Paylaş</button>
-        <button type="button" id="copyWaBtn" class="btn-outline-full">Özeti Kopyala</button>
+      <!-- Paylaşım Formatı: Görsel Kart (Foto PNG) | Metin Özeti -->
+      <div id="waModeToggle" class="wa-mode-seg" role="tablist">
+        <button type="button" class="wa-mode-btn active" data-wa-mode="image">Görsel Kart (Foto)</button>
+        <button type="button" class="wa-mode-btn" data-wa-mode="text">Metin Özeti</button>
       </div>
 
-      <div class="wa-preview-label">Paylaşım Önizlemesi</div>
-      <pre id="waPreviewBox" class="wa-preview-box"></pre>
+      <div id="waImagePreviewWrap" class="wa-img-preview-wrap">
+        <img id="waCardPreviewImg" class="wa-card-preview-img" alt="WhatsApp Yoklama Kartı Önizlemesi" />
+      </div>
+
+      <div id="waTextPreviewWrap" class="hidden">
+        <div class="wa-preview-label">Metin Önizlemesi</div>
+        <pre id="waPreviewBox" class="wa-preview-box"></pre>
+      </div>
+
+      <div class="wa-btn-stack">
+        <button type="button" id="shareWaBtn" class="btn-wa-solid">WhatsApp ile Görsel Paylaş</button>
+        <div class="wa-sub-actions">
+          <button type="button" id="downloadWaImgBtn" class="btn-outline-sm">Görseli İndir (PNG)</button>
+          <button type="button" id="copyWaBtn" class="btn-outline-sm">Panoya Kopyala</button>
+        </div>
+      </div>
 
       <div class="wa-foot-btns">
-        <button type="button" id="waStayBtn" class="btn-outline-sm">Listede Kal</button>
+        <button type="button" id="waStayBtn" class="btn-outline-sm">Kapat</button>
         <button type="button" id="waGoHomeBtn" class="btn-navy-gold">Ana Sayfaya Dön</button>
       </div>
     </div>
@@ -1411,6 +1547,7 @@
         <div class="sd-parent-btns">
           <button type="button" id="sdWhatsappParentBtn" class="btn-wa-solid">Veliye WhatsApp Gönder</button>
           <button type="button" id="sdCopyParentMsgBtn" class="btn-outline-sm">Mesajı Kopyala</button>
+          <button type="button" id="sdAddLeaveBtn" class="btn-outline-sm">İzin / Revir Ekle</button>
         </div>
       </div>
     </div>
@@ -1418,6 +1555,24 @@
 
   <!-- İnteraktif Grafik Tooltip -->
   <div id="chartTooltip" class="chart-tooltip hidden"></div>
+
+  <!-- ==================== MODAL: KAYDEDİLMEMİŞ DEĞİŞİKLİK UYARISI (v2.5) ==================== -->
+  <div id="unsavedModal" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="modal-card" style="max-width:420px;">
+      <div class="modal-head">
+        <h3>Kaydedilmemiş Yoklama Var</h3>
+        <button type="button" class="modal-close-btn" id="unsavedCancelXBtn">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="card-sub" style="margin:0 0 14px;line-height:1.5;">Bu vakitte işaretlediğiniz talebeler henüz <strong>Kaydet</strong> butonuna basılarak sunucuya gönderilmedi. Ne yapmak istersiniz?</p>
+        <div class="wa-btn-stack" style="margin:0;">
+          <button type="button" id="unsavedSaveAndGoBtn" class="btn-navy-gold" style="width:100%;">Şimdi Kaydet ve Devam Et</button>
+          <button type="button" id="unsavedDiscardBtn" class="btn-outline-full">Kaydetmeden Devam Et (Taslak Korunur)</button>
+          <button type="button" id="unsavedCancelBtn" class="sheet-cancel-btn" style="margin-top:2px;">İptal — Listede Kal</button>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- Toast & Loading -->
   <div id="toastEl" class="toast hidden" role="status" aria-live="polite"></div>
@@ -1428,6 +1583,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=ty9"></script>
+  <script src="app.js?v=ty10"></script>
 </body>
 </html>

@@ -1,5 +1,5 @@
 /* ============================================================================
-   TALEBE YOKLAMA ONLINE SİSTEMİ — frontend/app.js (v=ty9 / v2.4.1 Modern Cam & Canlı Atmosferik Mevsimler Bento Zen + Pano PDF + Detay Kartı + Dönem Sonu)
+   TALEBE YOKLAMA ONLINE SİSTEMİ — frontend/app.js (v=ty10 / v2.5 Hoca Foto + WA Kart + İzin Takibi Modern Cam & Canlı Atmosferik Mevsimler Bento Zen + Pano PDF + Detay Kartı + Dönem Sonu)
    GitHub Pages (Statik) + Google Apps Script (Google Sheets)
    ============================================================================ */
 
@@ -118,6 +118,9 @@ const state = {
     bgDim: 42,
     bgBlur: 3,
     seasonMode: "auto",
+    critConsec: 3,
+    critWeekly: 5,
+    quickNotes: "Eve gitti, Revirde, Geç kaldı, Veli izinli",
     excelFooter: "Hazırlayan / Onaylayan — Medrese İdaresi",
     yoklamaTypes: JSON.parse(JSON.stringify(DEFAULT_YOKLAMA_TYPES))
   },
@@ -133,8 +136,17 @@ const state = {
 
   students: [],
   hocas: [],
+  leaves: [],
   logsByKey: {},
   auditLogs: [],
+  isDraftDirty: false,
+  autoLeaveAppliedIds: {},
+  pendingUnsavedAction: null,
+  waModalMode: "image",
+  waShareScope: "session",
+  waLastImageDataUrl: "",
+  waLastImageFilename: "yoklama-ozeti.png",
+  hocaPhotoDraft: { rawImg: null, dataUrl: "", zoom: 100, offsetY: -8 },
   loadedYears: {},
   detailStudentId: "",
   detailMonthYm: "",
@@ -463,7 +475,7 @@ function pushNavState(tag) {
 
 function handleSmartBack() {
   // 1. Açık sheet/modal varsa kapat
-  for (const mid of ["seasonPickerSheet", "studentDetailModal", "waConfirmModal", "hocaPickerSheet", "groupPickerSheet", "vakitModal", "yoklamaModal"]) {
+  for (const mid of ["unsavedModal", "seasonPickerSheet", "studentDetailModal", "waConfirmModal", "hocaPickerSheet", "groupPickerSheet", "vakitModal", "yoklamaModal"]) {
     const el = $(mid);
     if (el && !el.classList.contains("hidden")) {
       el.classList.add("hidden");
@@ -650,6 +662,9 @@ function buildInitialDemoDb() {
       bgDim: 42,
       bgBlur: 3,
       seasonMode: "auto",
+      critConsec: 3,
+      critWeekly: 5,
+      quickNotes: "Eve gitti, Revirde, Geç kaldı, Veli izinli",
       excelFooter: "Hazırlayan / Onaylayan — Medrese İdaresi",
       yoklamaTypes: JSON.parse(JSON.stringify(DEFAULT_YOKLAMA_TYPES))
     },
@@ -712,6 +727,9 @@ function sanitizeDemoSettings(s, role) {
     schoolName: s.schoolName, slogan: s.slogan || "", timezone: s.timezone,
     defaultTheme: s.defaultTheme || "istanbul", bgPattern: s.bgPattern || "sade",
     logoData: s.logoData || "", bgData: s.bgData || "", bgDim: Number(s.bgDim != null ? s.bgDim : 42), bgBlur: Number(s.bgBlur != null ? s.bgBlur : 3), seasonMode: s.seasonMode || "auto",
+    critConsec: Number(s.critConsec || 3),
+    critWeekly: Number(s.critWeekly || 5),
+    quickNotes: s.quickNotes || NOTE_PRESETS.join(", "),
     excelFooter: s.excelFooter || "", yoklamaTypes: s.yoklamaTypes, isAdmin: role === "admin"
   };
 }
@@ -732,7 +750,7 @@ function handleDemoApiGet(params) {
   if (params.action === "bootstrap") {
     return {
       ok: true, role, settings: sanitizeDemoSettings(db.settings, role),
-      students: db.students, hocas: db.hocas, year: Number(reqYear),
+      students: db.students, hocas: db.hocas, leaves: db.leaves || [], year: Number(reqYear),
       logs: Object.values(db.logs).filter((l) => String(l.date).startsWith(reqYear)),
       auditLogs: role === "admin" ? (db.auditLogs || []) : []
     };
@@ -764,7 +782,7 @@ function handleDemoApiPost(payload) {
     const yr = String(payload.year || getTodayParts().year);
     return {
       ok: true, role, settings: sanitizeDemoSettings(db.settings, role),
-      students: db.students, hocas: db.hocas, year: Number(yr),
+      students: db.students, hocas: db.hocas, leaves: db.leaves || [], year: Number(yr),
       logs: Object.values(db.logs).filter((l) => String(l.date).startsWith(yr)),
       auditLogs: role === "admin" ? (db.auditLogs || []) : []
     };
@@ -912,7 +930,9 @@ function handleDemoApiPost(payload) {
   if (payload.action === "saveHoca") {
     const h = payload.hoca || {};
     const id = h.id || ("hc_" + Math.random().toString(36).slice(2, 9));
-    const item = { id, name: String(h.name || "").trim(), role: String(h.role || "").trim(), active: h.active !== false, groups: normalizeGroupsArray(h.groups || []) };
+    const prev = db.hocas.find((x) => x.id === id);
+    const photoData = h.photoData !== undefined ? String(h.photoData || "") : (prev ? prev.photoData || "" : "");
+    const item = { id, name: String(h.name || "").trim(), role: String(h.role || "").trim(), active: h.active !== false, groups: normalizeGroupsArray(h.groups || []), photoData };
     const idx = db.hocas.findIndex((x) => x.id === id);
     if (idx >= 0) db.hocas[idx] = item; else db.hocas.push(item);
     saveDemoDb(db); return { ok: true, hocas: db.hocas };
@@ -920,6 +940,19 @@ function handleDemoApiPost(payload) {
   if (payload.action === "deleteHoca") {
     db.hocas = db.hocas.filter((x) => x.id !== payload.id);
     saveDemoDb(db); return { ok: true, hocas: db.hocas };
+  }
+  if (payload.action === "saveLeave") {
+    const lv = payload.leave || {};
+    if (!db.leaves) db.leaves = [];
+    const id = lv.id || ("lv_" + Math.random().toString(36).slice(2, 9));
+    const item = { id, studentId: lv.studentId, studentName: lv.studentName || "", startDate: lv.startDate, endDate: lv.endDate, status: lv.status === "H" ? "H" : "I", note: lv.note || "", createdBy: lv.createdBy || "Yönetici", createdAt: getTodayParts().ymd };
+    const idx = db.leaves.findIndex((x) => x.id === id);
+    if (idx >= 0) db.leaves[idx] = item; else db.leaves.unshift(item);
+    saveDemoDb(db); return { ok: true, leaves: db.leaves };
+  }
+  if (payload.action === "deleteLeave") {
+    db.leaves = (db.leaves || []).filter((x) => x.id !== payload.id);
+    saveDemoDb(db); return { ok: true, leaves: db.leaves };
   }
   if (payload.action === "saveYoklamaTypes") {
     db.settings.yoklamaTypes = payload.yoklamaTypes;
@@ -929,6 +962,9 @@ function handleDemoApiPost(payload) {
     if (payload.timezone) db.settings.timezone = payload.timezone;
     if (payload.newHocaPin) db.settings.hocaPin = payload.newHocaPin;
     if (payload.newAdminPin) db.settings.adminPin = payload.newAdminPin;
+    if (payload.critConsec !== undefined) db.settings.critConsec = Math.max(1, Number(payload.critConsec) || 3);
+    if (payload.critWeekly !== undefined) db.settings.critWeekly = Math.max(1, Number(payload.critWeekly) || 5);
+    if (payload.quickNotes !== undefined) db.settings.quickNotes = String(payload.quickNotes || "").trim();
     saveDemoDb(db); return { ok: true, settings: sanitizeDemoSettings(db.settings, "admin") };
   }
   throw new Error("Bilinmeyen işlem.");
@@ -975,7 +1011,8 @@ function hydrateAppData(pin, res) {
   }
   state.students = Array.isArray(res.students) ? res.students : [];
   if (Array.isArray(res.auditLogs)) state.auditLogs = res.auditLogs;
-  state.hocas = (Array.isArray(res.hocas) ? res.hocas : []).map((h) => ({ ...h, groups: normalizeGroupsArray(h.groups || []) }));
+  state.hocas = (Array.isArray(res.hocas) ? res.hocas : []).map((h) => ({ ...h, groups: normalizeGroupsArray(h.groups || []), photoData: h.photoData || "" }));
+  state.leaves = Array.isArray(res.leaves) ? res.leaves : [];
   state.logsByKey = {};
   (res.logs || []).forEach((lg) => {
     const k = lg.rowKey || `${lg.date}|${lg.typeId}|${lg.sessionId}`;
@@ -1240,7 +1277,7 @@ function renderHomePage() {
       <span class="tile-arrow">↗</span>
     </div>
     <div class="tile-hoca-row">
-      <span class="tile-hoca-av">${escHtml(getInitials(hocaDisplay))}</span>
+      ${renderHocaAvatarSpan(hocaDisplay, "tile-hoca-av")}
       <div style="min-width:0;">
         <div class="tile-title" style="font-size:0.82rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escHtml(hocaDisplay)}</div>
         <div class="tile-sub" style="margin-top:1px;">${effHoca.name ? "Değiştir" : "Hoca Seç"}</div>
@@ -1326,7 +1363,7 @@ function openHocaPickerSheet(typeObj, isChangingExisting = false) {
   } else {
     grid.innerHTML = activeHocas.map((h) => `
       <button type="button" class="sheet-pick-card" data-pick-hoca="${escHtml(h.name)}">
-        <span class="sheet-avatar">${escHtml(getInitials(h.name))}</span>
+        ${renderHocaAvatarSpan(h, "sheet-avatar")}
         <div class="sheet-pick-name">${escHtml(h.name)}</div>
         <div class="sheet-pick-sub">${escHtml(h.role || (h.groups.length ? h.groups.join(", ") : "Görevli Hoca"))}</div>
       </button>
@@ -1383,6 +1420,19 @@ function loadDraftFromSaved() {
     state.draftNotes = saved && saved.notes ? { ...saved.notes } : {};
     state.hasLocalUnsavedDraft = false;
   }
+  state.isDraftDirty = false;
+  state.autoLeaveAppliedIds = {};
+
+  // v2.5 Otomatik İzin / Revir Doldurma (Kayıtlı durumu olmayan talebeler için)
+  const activeStudents = getActiveStudents();
+  activeStudents.forEach((st) => {
+    const lv = getActiveLeaveForStudent(st.id, state.selectedDate);
+    if (lv && !state.draftRecords[st.id]) {
+      state.draftRecords[st.id] = lv.status === "H" ? "H" : "I";
+      state.draftNotes[st.id] = formatLeaveRangeNote(lv);
+      state.autoLeaveAppliedIds[st.id] = true;
+    }
+  });
 }
 
 function renderYoklamaPage() {
@@ -1400,7 +1450,7 @@ function renderYoklamaPage() {
 
   const hocaInfo = resolveEffectiveHoca(typeObj);
   $("activeHocaName").textContent = hocaInfo.name || "Hoca Seç";
-  $("activeHocaInitials").textContent = getInitials(hocaInfo.name || "H");
+  applyHocaAvatarToEl($("activeHocaInitials"), hocaInfo.name || "H");
   $("activeHocaActionLbl").textContent = hocaInfo.autoAssigned ? "Vekil / Değiştir" : "Değiştir";
 
   const activeGrp = typeObj.targetMode === "grup" ? (state.selectedGroupByType[typeObj.id] || "") : "";
@@ -1502,7 +1552,7 @@ function buildStudentNoteHtml(stId, val, noteText) {
   if (!val || val === "V") return "";
   return `<div class="stu-note-row" data-note-box="${escHtml(stId)}">
     <div class="stu-note-presets">
-      ${NOTE_PRESETS.map((p) => `<button type="button" class="note-preset-btn ${noteText === p ? "active" : ""}" data-note-preset="${escHtml(stId)}" data-preset-txt="${escHtml(p)}">${escHtml(p)}</button>`).join("")}
+      ${getQuickNotePresets().map((p) => `<button type="button" class="note-preset-btn ${noteText === p ? "active" : ""}" data-note-preset="${escHtml(stId)}" data-preset-txt="${escHtml(p)}">${escHtml(p)}</button>`).join("")}
     </div>
     <input type="text" class="stu-note-input" data-note-input="${escHtml(stId)}" value="${escHtml(noteText || "")}" maxlength="120" placeholder="Kısa açıklama ekle (isteğe bağlı)..." />
   </div>`;
@@ -1539,7 +1589,7 @@ function renderUnifiedStudentList(visible, allEligible, typeObj) {
         <div class="stu-id-part">
           <span class="stu-avatar av-${idx % 5}">${escHtml(getInitials(st.name))}</span>
           <div class="stu-text-wrap">
-            <div class="stu-name-txt">${escHtml(st.name)}</div>
+            <div class="stu-name-txt">${escHtml(st.name)}${getActiveLeaveForStudent(st.id, state.selectedDate) ? `<span class="auto-leave-tag">Otomatik İzin</span>` : ""}</div>
             <div class="stu-meta-txt">${escHtml(st.nevi)} • ${escHtml(st.grup)}</div>
           </div>
         </div>
@@ -1599,10 +1649,10 @@ function getCurrentlyVisibleStudents() {
   });
 }
 
-async function saveCurrentAttendance() {
+async function saveCurrentAttendance(opts = {}) {
   const typeObj = getYoklamaType(state.selectedTypeId);
   const visible = getCurrentlyVisibleStudents();
-  if (!visible.length) { showToast("Kaydedilecek talebe bulunamadı."); return; }
+  if (!visible.length) { showToast("Kaydedilecek talebe bulunamadı."); return false; }
 
   const payloadRecords = {}; const payloadNotes = {}; let markedCount = 0;
   visible.forEach((st) => {
@@ -1612,7 +1662,7 @@ async function saveCurrentAttendance() {
       payloadNotes[st.id] = (v !== "V" && state.draftNotes[st.id]) ? String(state.draftNotes[st.id]).trim() : "";
     }
   });
-  if (!markedCount) { showToast("En az bir talebeyi işaretleyin veya 'Tümünü Var Yap' butonunu kullanın."); return; }
+  if (!markedCount) { showToast("En az bir talebeyi işaretleyin veya 'Tümünü Var Yap' butonunu kullanın."); return false; }
 
   const hocaInfo = resolveEffectiveHoca(typeObj);
   const gScope = typeObj.targetMode === "grup" ? (state.selectedGroupByType[typeObj.id] || "") : "";
@@ -1635,8 +1685,10 @@ async function saveCurrentAttendance() {
       state.auditLogs = [res.auditEntry, ...(state.auditLogs || [])].slice(0, 150);
     }
     clearLocalDraft(state.selectedDate, typeObj.id, state.selectedSessionId, gScope);
+    state.isDraftDirty = false;
     renderYoklamaPage();
-    openWaConfirmModal();
+    if (!opts || !opts.silentAfter) openWaConfirmModal("session");
+    return true;
   } catch (_) {
     saveLocalDraft();
     enqueueOfflineAttendance(reqPayload);
@@ -1691,15 +1743,27 @@ function buildWhatsAppSummaryText() {
   return lines.join("\n");
 }
 
-function openWaConfirmModal() {
-  const typeObj = getYoklamaType(state.selectedTypeId);
-  const sObj = typeObj.sessions.find((s) => s.id === state.selectedSessionId);
-  const hocaInfo = resolveEffectiveHoca(typeObj);
-  $("waConfirmTitle").textContent = `${sObj ? sObj.name : ""} Yoklaması Kaydedildi`;
-  $("waConfirmMeta").textContent = `${formatDateTrShort(state.selectedDate)}${hocaInfo.name ? " • " + hocaInfo.name : ""}`;
-  $("waPreviewBox").textContent = buildWhatsAppSummaryText();
+async function openWaConfirmModal(scope = "session") {
+  state.waShareScope = scope === "daily" ? "daily" : "session";
+  const todayYmd = getTodayParts().ymd;
+  if (state.waShareScope === "daily") {
+    const tObj = getYoklamaType(state.activeTab === "raporlar" ? state.repTypeId : state.settings.yoklamaTypes[0].id);
+    const dYmd = state.activeTab === "yoklama" ? state.selectedDate : todayYmd;
+    $("waConfirmTitle").textContent = "Günlük Genel Özet";
+    $("waConfirmMeta").textContent = `${tObj.name} • ${formatDateTrLong(dYmd)}`;
+    $("waPreviewBox").textContent = buildDailyGeneralSummaryText(tObj.id, dYmd);
+  } else {
+    const typeObj = getYoklamaType(state.selectedTypeId);
+    const sObj = typeObj.sessions.find((s) => s.id === state.selectedSessionId);
+    const hocaInfo = resolveEffectiveHoca(typeObj);
+    $("waConfirmTitle").textContent = `${sObj ? sObj.name : ""} Yoklama Özeti`;
+    $("waConfirmMeta").textContent = `${formatDateTrShort(state.selectedDate)}${hocaInfo.name ? " • " + hocaInfo.name : ""}`;
+    $("waPreviewBox").textContent = buildWhatsAppSummaryText();
+  }
+  syncWaModalModeUi();
   $("waConfirmModal").classList.remove("hidden");
   pushNavState("modal:wa");
+  await refreshWaCardImagePreview();
 }
 
 // ============================================================================
@@ -2030,7 +2094,7 @@ function renderReportDashboardUi(m) {
   `).join("") : `<div class="card-sub">Henüz kayıt yok.</div>`;
 
   $("hocaLogSummaryList").innerHTML = m.hocaList.length ? m.hocaList.slice(0, 8).map((h) =>
-    `<span class="hoca-stat-pill">${escHtml(h.name)} • ${h.count}</span>`
+    `<span class="hoca-stat-pill" style="display:inline-flex;align-items:center;">${renderHocaAvatarSpan(h.name, "rep-hoca-av")}<span>${escHtml(h.name)} • ${h.count}</span></span>`
   ).join("") : `<span class="card-sub">Kayıt yok</span>`;
 
   renderReportStudentTable();
@@ -2475,6 +2539,7 @@ function renderYonetimPage() {
 
   $("mobStuBadge").textContent = String(getActiveStudents().length);
   $("mobHocaBadge").textContent = String(state.hocas.length);
+  if ($("mobLeaveBadge")) $("mobLeaveBadge").textContent = String((state.leaves || []).length);
   $("adminWorkspace").classList.toggle("mobile-in-sub", state.adminMobileInSub);
   renderAdminSubpanel(state.activeAdminTab);
 }
@@ -2491,7 +2556,7 @@ function openAdminSubtab(subName, enterMobileSub = true) {
 
 function renderAdminSubpanel(subName) {
   document.querySelectorAll(".side-nav-btn").forEach((b) => b.classList.toggle("active", b.getAttribute("data-atab") === subName));
-  ["branding", "types", "excel", "students", "hocas", "term", "audit", "settings"].forEach((k) => {
+  ["branding", "types", "excel", "students", "hocas", "leaves", "term", "audit", "settings"].forEach((k) => {
     const el = $("atab" + k.charAt(0).toUpperCase() + k.slice(1));
     if (el) el.classList.toggle("hidden", k !== subName);
   });
@@ -2500,12 +2565,16 @@ function renderAdminSubpanel(subName) {
   else if (subName === "types") renderAdminTypesList();
   else if (subName === "students") renderAdminStudentsList();
   else if (subName === "hocas") renderAdminHocasList();
+  else if (subName === "leaves") renderAdminLeavesPanel();
   else if (subName === "term") renderAdminTermPanel();
   else if (subName === "audit") renderAdminAuditPanel();
   else if (subName === "settings") {
     $("setTimezoneSelect").value = getTz();
     $("setHocaPinInput").value = "";
     $("setAdminPinInput").value = "";
+    if ($("setCritConsecInput")) $("setCritConsecInput").value = String(state.settings.critConsec || 3);
+    if ($("setCritWeeklyInput")) $("setCritWeeklyInput").value = String(state.settings.critWeekly || 5);
+    if ($("setQuickNotesInput")) $("setQuickNotesInput").value = state.settings.quickNotes || NOTE_PRESETS.join(", ");
   }
 }
 
@@ -2646,6 +2715,7 @@ function resetHocaForm() {
   $("hocaFormTitle").textContent = "Hoca Ekle ve Sorumlu Gruplarını Eşleştir";
   $("saveHocaSubmitBtn").textContent = "Hoca Kaydet";
   $("cancelEditHocaBtn").classList.add("hidden");
+  resetHocaPhotoEditor("");
   renderHocaGroupQuickChecks([]);
 }
 
@@ -2654,9 +2724,12 @@ function renderAdminHocasList() {
   renderHocaGroupQuickChecks(normalizeGroupsArray($("newHocaGroupsInput").value));
   $("adminHocasList").innerHTML = state.hocas.length ? state.hocas.map((h) => `
     <div class="manage-row">
-      <div>
-        <div class="manage-row-name">${escHtml(h.name)}</div>
-        <div class="manage-row-sub">${escHtml(h.role || "Görevli Hoca")}${h.groups.length ? ` • Gruplar: ${escHtml(h.groups.join(", "))}` : ""}</div>
+      <div class="manage-hoca-row-left">
+        ${renderHocaAvatarSpan(h, "manage-hoca-av")}
+        <div style="min-width:0;">
+          <div class="manage-row-name">${escHtml(h.name)}</div>
+          <div class="manage-row-sub">${escHtml(h.role || "Görevli Hoca")}${h.groups.length ? ` • Gruplar: ${escHtml(h.groups.join(", "))}` : ""}</div>
+        </div>
       </div>
       <div class="manage-row-btns">
         <button type="button" class="btn-outline-sm" data-edit-hoca="${escHtml(h.id)}">Düzenle</button>
@@ -2893,8 +2966,11 @@ function bindEvents() {
   document.querySelectorAll("[data-tab]").forEach((btn) => {
     btn.addEventListener("click", () => {
       const target = btn.getAttribute("data-tab");
-      if (target === "yoklama") { launchYoklamaFlow(state.selectedTypeId); }
-      else { switchMainTab(target); }
+      if (target === state.activeTab) return;
+      guardUnsavedChanges(() => {
+        if (target === "yoklama") { launchYoklamaFlow(state.selectedTypeId); }
+        else { switchMainTab(target); }
+      });
     });
   });
   $("themeCycleBtn").addEventListener("click", cycleTheme);
@@ -2980,24 +3056,24 @@ function bindEvents() {
   });
 
   // 5. Yoklama Ekranı Kontrolleri
-  $("attendanceBackBtn").addEventListener("click", () => handleSmartBack());
+  $("attendanceBackBtn").addEventListener("click", () => guardUnsavedChanges(() => handleSmartBack()));
   $("toggleWeekDrawerBtn").addEventListener("click", () => $("collapsibleWeekDrawer").classList.toggle("hidden"));
-  $("prevDayBtn").addEventListener("click", async () => {
+  $("prevDayBtn").addEventListener("click", () => guardUnsavedChanges(async () => {
     const d = addDaysYmd(state.selectedDate, -1); await ensureYearLoaded(d.slice(0, 4));
     state.selectedDate = d; loadDraftFromSaved(); renderYoklamaPage();
-  });
-  $("nextDayBtn").addEventListener("click", async () => {
+  }));
+  $("nextDayBtn").addEventListener("click", () => guardUnsavedChanges(async () => {
     const d = addDaysYmd(state.selectedDate, 1); await ensureYearLoaded(d.slice(0, 4));
     state.selectedDate = d; loadDraftFromSaved(); renderYoklamaPage();
-  });
-  $("prevWeekBtn").addEventListener("click", async () => {
+  }));
+  $("prevWeekBtn").addEventListener("click", () => guardUnsavedChanges(async () => {
     const d = addDaysYmd(state.selectedDate, -7); await ensureYearLoaded(d.slice(0, 4));
     state.selectedDate = d; loadDraftFromSaved(); renderYoklamaPage();
-  });
-  $("nextWeekBtn").addEventListener("click", async () => {
+  }));
+  $("nextWeekBtn").addEventListener("click", () => guardUnsavedChanges(async () => {
     const d = addDaysYmd(state.selectedDate, 7); await ensureYearLoaded(d.slice(0, 4));
     state.selectedDate = d; loadDraftFromSaved(); renderYoklamaPage();
-  });
+  }));
   $("todayBtn").addEventListener("click", async () => {
     const tYmd = getTodayParts().ymd; await ensureYearLoaded(tYmd.slice(0, 4));
     state.selectedDate = tYmd; state.selectedSessionId = autoPickSessionId(getYoklamaType(state.selectedTypeId));
@@ -3008,11 +3084,14 @@ function bindEvents() {
     await ensureYearLoaded(e.target.value.slice(0, 4));
     state.selectedDate = e.target.value; loadDraftFromSaved(); renderYoklamaPage();
   });
-  $("weekStrip").addEventListener("click", async (e) => {
+  $("weekStrip").addEventListener("click", (e) => {
     const btn = e.target.closest("[data-pick-date]"); if (!btn) return;
     const dStr = btn.getAttribute("data-pick-date");
-    await ensureYearLoaded(dStr.slice(0, 4));
-    state.selectedDate = dStr; loadDraftFromSaved(); renderYoklamaPage();
+    if (dStr === state.selectedDate) return;
+    guardUnsavedChanges(async () => {
+      await ensureYearLoaded(dStr.slice(0, 4));
+      state.selectedDate = dStr; loadDraftFromSaved(); renderYoklamaPage();
+    });
   });
 
   $("activeHocaChipBtn").addEventListener("click", () => {
@@ -3022,31 +3101,33 @@ function bindEvents() {
 
   $("yoklamaTypeTabs").addEventListener("click", (e) => {
     const btn = e.target.closest("[data-select-type]"); if (!btn) return;
-    launchYoklamaFlow(btn.getAttribute("data-select-type"), "", state.selectedDate);
+    const tid = btn.getAttribute("data-select-type");
+    if (tid === state.selectedTypeId) return;
+    guardUnsavedChanges(() => launchYoklamaFlow(tid, "", state.selectedDate));
   });
   $("quickAddYoklamaBtn").addEventListener("click", () => openYoklamaModal(""));
 
   $("sessionTabs").addEventListener("click", (e) => {
     const btn = e.target.closest("[data-select-session]"); if (!btn) return;
-    state.selectedSessionId = btn.getAttribute("data-select-session");
-    loadDraftFromSaved(); renderYoklamaPage();
+    const sid = btn.getAttribute("data-select-session");
+    if (sid === state.selectedSessionId) return;
+    guardUnsavedChanges(() => {
+      state.selectedSessionId = sid;
+      loadDraftFromSaved(); renderYoklamaPage();
+    });
   });
   $("quickAddSessionBtn").addEventListener("click", () => openVakitModal(state.selectedTypeId));
 
-  $("openWaSummaryBtn").addEventListener("click", openWaConfirmModal);
-  $("shareWaBtn").addEventListener("click", () => window.open(`https://wa.me/?text=${encodeURIComponent(buildWhatsAppSummaryText())}`, "_blank", "noopener"));
-  $("copyWaBtn").addEventListener("click", async () => {
-    const txt = buildWhatsAppSummaryText();
-    try { await navigator.clipboard.writeText(txt); }
-    catch (_) { const ta = document.createElement("textarea"); ta.value = txt; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); }
-    showToast("Yoklama özeti panoya kopyalandı.");
-  });
+  $("openWaSummaryBtn").addEventListener("click", () => openWaConfirmModal("session"));
+  $("shareWaBtn").addEventListener("click", handleWhatsAppPrimaryShare);
+  $("copyWaBtn").addEventListener("click", handleWhatsAppCopy);
   $("waStayBtn").addEventListener("click", () => $("waConfirmModal").classList.add("hidden"));
   $("waGoHomeBtn").addEventListener("click", () => { $("waConfirmModal").classList.add("hidden"); switchMainTab("home", true); });
 
   $("markAllVarBtn").addEventListener("click", () => {
     const visible = getCurrentlyVisibleStudents();
     visible.forEach((s) => { state.draftRecords[s.id] = "V"; delete state.draftNotes[s.id]; });
+    state.isDraftDirty = true;
     saveLocalDraft(); renderYoklamaPage();
     showToast(`${visible.length} talebe 'Var' olarak işaretlendi.`);
   });
@@ -3059,6 +3140,7 @@ function bindEvents() {
     if (presetBtn) {
       const sid = presetBtn.getAttribute("data-note-preset"), txt = presetBtn.getAttribute("data-preset-txt");
       state.draftNotes[sid] = state.draftNotes[sid] === txt ? "" : txt;
+      state.isDraftDirty = true;
       const box = presetBtn.closest(".stu-note-row");
       if (box) {
         const inp = box.querySelector(".stu-note-input"); if (inp) inp.value = state.draftNotes[sid];
@@ -3069,6 +3151,7 @@ function bindEvents() {
     const btn = e.target.closest("[data-st-id]"); if (!btn) return;
     const sid = btn.getAttribute("data-st-id"), val = btn.getAttribute("data-st-val");
     state.draftRecords[sid] = val;
+    state.isDraftDirty = true;
     if (val === "V") delete state.draftNotes[sid];
     const row = btn.closest(".stu-row");
     if (row) {
@@ -3087,6 +3170,7 @@ function bindEvents() {
   $("studentAttendanceList").addEventListener("input", (e) => {
     const inp = e.target.closest("[data-note-input]"); if (!inp) return;
     state.draftNotes[inp.getAttribute("data-note-input")] = inp.value;
+    state.isDraftDirty = true;
     saveLocalDraft();
   });
 
@@ -3390,8 +3474,8 @@ function bindEvents() {
     const id = $("editHocaId").value.trim();
     setLoading(true, "Hoca kaydediliyor...");
     try {
-      const res = await apiPost({ action: "saveHoca", pin: state.pin, hoca: { id: id || undefined, name, role: $("newHocaRole").value.trim(), active: true, groups: normalizeGroupsArray($("newHocaGroupsInput").value) } });
-      state.hocas = (res.hocas || []).map((h) => ({ ...h, groups: normalizeGroupsArray(h.groups || []) }));
+      const res = await apiPost({ action: "saveHoca", pin: state.pin, hoca: { id: id || undefined, name, role: $("newHocaRole").value.trim(), active: true, groups: normalizeGroupsArray($("newHocaGroupsInput").value), photoData: state.hocaPhotoDraft.dataUrl || "" } });
+      state.hocas = (res.hocas || []).map((h) => ({ ...h, groups: normalizeGroupsArray(h.groups || []), photoData: h.photoData || "" }));
       resetHocaForm(); renderAdminHocasList(); showToast(id ? "Hoca güncellendi." : "Hoca eklendi.");
     } catch (err) { showToast("Hata: " + err.message); }
     finally { setLoading(false); }
@@ -3406,14 +3490,14 @@ function bindEvents() {
       $("hocaFormTitle").textContent = `Hocayı Düzenle: ${hc.name}`;
       $("saveHocaSubmitBtn").textContent = "Değişiklikleri Kaydet";
       $("cancelEditHocaBtn").classList.remove("hidden");
-      renderHocaGroupQuickChecks(hc.groups || []); $("newHocaName").focus(); return;
+      resetHocaPhotoEditor(hc.photoData || "", hc.name); renderHocaGroupQuickChecks(hc.groups || []); $("newHocaName").focus(); return;
     }
     const del = e.target.closest("[data-del-hoca]"); if (!del) return;
     if (!confirm("Bu hocayı silmek istediğinize emin misiniz?")) return;
     setLoading(true, "Siliniyor...");
     try {
       const res = await apiPost({ action: "deleteHoca", pin: state.pin, id: del.getAttribute("data-del-hoca") });
-      state.hocas = (res.hocas || []).map((h) => ({ ...h, groups: normalizeGroupsArray(h.groups || []) }));
+      state.hocas = (res.hocas || []).map((h) => ({ ...h, groups: normalizeGroupsArray(h.groups || []), photoData: h.photoData || "" }));
       renderAdminHocasList(); showToast("Hoca silindi.");
     } catch (err) { showToast("Hata: " + err.message); }
     finally { setLoading(false); }
@@ -3426,7 +3510,10 @@ function bindEvents() {
     if ((newHocaPin && newHocaPin.length < 4) || (newAdminPin && newAdminPin.length < 4)) { showToast("PIN kodları en az 4 haneli olmalıdır."); return; }
     setLoading(true, "Ayarlar kaydediliyor...");
     try {
-      const res = await apiPost({ action: "saveSettings", pin: state.pin, timezone, newHocaPin, newAdminPin });
+      const critConsec = Math.max(1, Math.min(20, Number($("setCritConsecInput") ? $("setCritConsecInput").value : 3) || 3));
+      const critWeekly = Math.max(1, Math.min(35, Number($("setCritWeeklyInput") ? $("setCritWeeklyInput").value : 5) || 5));
+      const quickNotes = ($("setQuickNotesInput") ? $("setQuickNotesInput").value.trim() : "") || NOTE_PRESETS.join(", ");
+      const res = await apiPost({ action: "saveSettings", pin: state.pin, timezone, newHocaPin, newAdminPin, critConsec, critWeekly, quickNotes });
       if (res.settings) state.settings = { ...state.settings, ...res.settings };
       if (newAdminPin) { state.pin = newAdminPin; try { sessionStorage.setItem(STORAGE_KEYS.sessionPin, newAdminPin); } catch (_) {} }
       applyBrandingToDom();
@@ -3456,6 +3543,7 @@ async function boot() {
   bindEvents();
   bindV21Events();
   bindV24SeasonEvents();
+  bindV25Events();
   updateOfflineQueueBanner();
 
   try {
@@ -3521,9 +3609,11 @@ function computeCriticalStudents(typeId) {
       if (lg.date >= weekAgo && lg.date <= today && lg.records[st.id] === "Y") weekYok++;
     });
 
-    if (streak >= 3 || weekYok >= 5) {
-      const reason = streak >= 3
-        ? `${streak} Vakit Peş Peşe Yok (${streakLabels.slice(-3).join(", ")})`
+    const cConsec = Math.max(1, Number(state.settings.critConsec || 3));
+    const cWeekly = Math.max(1, Number(state.settings.critWeekly || 5));
+    if (streak >= cConsec || weekYok >= cWeekly) {
+      const reason = streak >= cConsec
+        ? `${streak} Vakit Peş Peşe Yok (${streakLabels.slice(-cConsec).join(", ")})`
         : `Son 7 Günde ${weekYok} Yok`;
       flagged.push({ student: st, streak, weekYok, reason });
     }
@@ -3592,6 +3682,8 @@ function renderCriticalAlertCard(cardEl, badgeEl, listEl, typeId) {
     return;
   }
   cardEl.classList.remove("hidden");
+  const subEl = cardEl.querySelector(".crit-sub");
+  if (subEl) subEl.textContent = `Peş peşe ${state.settings.critConsec || 3}+ vakit veya haftada ${state.settings.critWeekly || 5}+ Yok olan talebeler`;
   if (badgeEl) badgeEl.textContent = `${flagged.length} Talebe`;
   listEl.innerHTML = flagged.slice(0, 6).map((item, i) => `
     <div class="crit-row">
@@ -4507,6 +4599,866 @@ function bindV24SeasonEvents() {
       if (seasonEngine.season) syncSeasonCanvas(seasonEngine.season, getSeasonEffectLevel());
     }, 180);
   });
+}
+
+
+// ============================================================================
+// v2.5 MOTORU: HOCA FOTOĞRAFI, WHATSAPP PNG KART, TOPLU İZİN, YEDEK & UYARI
+// ============================================================================
+
+function getQuickNotePresets() {
+  const raw = state.settings && state.settings.quickNotes ? String(state.settings.quickNotes) : "";
+  const list = raw.split(/[,;\n]+/).map((s) => s.trim()).filter(Boolean);
+  return list.length ? list.slice(0, 10) : NOTE_PRESETS;
+}
+
+// ---------- 1. HOCA AVATAR & KADRAJLI FOTOĞRAF YÜKLEME ----------
+function findHocaObj(nameOrObj) {
+  if (!nameOrObj) return null;
+  if (typeof nameOrObj === "object") return nameOrObj;
+  const key = String(nameOrObj).trim().toLowerCase();
+  if (!key) return null;
+  return state.hocas.find((h) => h.name && h.name.trim().toLowerCase() === key) || null;
+}
+
+function renderHocaAvatarSpan(nameOrObj, cls = "sheet-avatar") {
+  const obj = findHocaObj(nameOrObj);
+  const name = typeof nameOrObj === "object" ? (nameOrObj.name || "H") : String(nameOrObj || "H");
+  const photo = obj && obj.photoData && obj.photoData.startsWith("data:image/") ? obj.photoData : "";
+  if (photo) {
+    return `<span class="${cls} has-photo"><img src="${photo}" alt="${escHtml(name)}" class="hoca-av-img" /></span>`;
+  }
+  return `<span class="${cls}">${escHtml(getInitials(name))}</span>`;
+}
+
+function applyHocaAvatarToEl(el, nameOrObj) {
+  if (!el) return;
+  const obj = findHocaObj(nameOrObj);
+  const name = typeof nameOrObj === "object" ? (nameOrObj.name || "H") : String(nameOrObj || "H");
+  const photo = obj && obj.photoData && obj.photoData.startsWith("data:image/") ? obj.photoData : "";
+  if (photo) {
+    el.classList.add("has-photo");
+    el.innerHTML = `<img src="${photo}" alt="${escHtml(name)}" class="hoca-av-img" />`;
+  } else {
+    el.classList.remove("has-photo");
+    el.textContent = getInitials(name);
+  }
+}
+
+function resetHocaPhotoEditor(existingDataUrl = "", hocaName = "") {
+  state.hocaPhotoDraft = { rawImg: null, dataUrl: existingDataUrl || "", zoom: 100, offsetY: -8 };
+  if ($("hocaPhotoInput")) $("hocaPhotoInput").value = "";
+  if ($("hocaCropZoom")) $("hocaCropZoom").value = "100";
+  if ($("hocaCropY")) $("hocaCropY").value = "-8";
+  if ($("hocaCropSliders")) $("hocaCropSliders").classList.add("hidden");
+  syncHocaPhotoPreviewUi(hocaName);
+}
+
+function syncHocaPhotoPreviewUi(nameOverride = "") {
+  const box = $("hocaPhotoPreview");
+  const remBtn = $("hocaPhotoRemoveBtn");
+  const url = state.hocaPhotoDraft.dataUrl;
+  const nm = nameOverride || ($("newHocaName") ? $("newHocaName").value.trim() : "") || "H";
+  if (box) {
+    if (url && url.startsWith("data:image/")) {
+      box.innerHTML = `<img src="${url}" alt="Hoca Fotoğrafı" />`;
+    } else {
+      box.innerHTML = `<span id="hocaPhotoFallback">${escHtml(getInitials(nm))}</span>`;
+    }
+  }
+  if (remBtn) remBtn.classList.toggle("hidden", !url);
+}
+
+function renderCroppedHocaPhoto() {
+  const img = state.hocaPhotoDraft.rawImg;
+  if (!img) return;
+  const size = 160;
+  const cvs = document.createElement("canvas");
+  cvs.width = size; cvs.height = size;
+  const ctx = cvs.getContext("2d");
+  const zoom = Math.max(1, (Number(state.hocaPhotoDraft.zoom) || 100) / 100);
+  const offY = Number(state.hocaPhotoDraft.offsetY) || 0;
+  const minSide = Math.min(img.width, img.height);
+  const cropSide = minSide / zoom;
+  const sx = (img.width - cropSide) / 2;
+  const baseSy = (img.height - cropSide) / 2;
+  const maxShift = Math.max(0, (img.height - cropSide) / 2 + cropSide * 0.25);
+  const sy = Math.max(0, Math.min(img.height - cropSide, baseSy + (offY / 50) * maxShift));
+  ctx.fillStyle = "#0F2942";
+  ctx.fillRect(0, 0, size, size);
+  ctx.drawImage(img, sx, sy, cropSide, cropSide, 0, 0, size, size);
+  let out = cvs.toDataURL("image/jpeg", 0.78);
+  if (out.length > 26000) out = cvs.toDataURL("image/jpeg", 0.62);
+  state.hocaPhotoDraft.dataUrl = out;
+  syncHocaPhotoPreviewUi();
+}
+
+// ---------- 2. TOPLU İZİN / EVCİ & REVİR TAKİBİ ----------
+function getActiveLeaveForStudent(studentId, ymd) {
+  if (!studentId || !ymd || !Array.isArray(state.leaves)) return null;
+  for (let i = 0; i < state.leaves.length; i++) {
+    const lv = state.leaves[i];
+    if (lv.studentId === studentId && lv.startDate <= ymd && ymd <= lv.endDate) return lv;
+  }
+  return null;
+}
+
+function formatLeaveRangeNote(lv) {
+  const sShort = formatDateTrShort(lv.startDate);
+  const eShort = formatDateTrShort(lv.endDate);
+  const rng = lv.startDate === lv.endDate ? sShort : `${sShort}–${eShort}`;
+  const base = lv.note ? lv.note : (lv.status === "H" ? "Revirde" : "Evci İzni");
+  return `${base} (${rng})`;
+}
+
+function renderAdminLeavesPanel(preselectStudentId = "") {
+  const sel = $("leaveStudentSelect");
+  if (sel) {
+    const activeStu = getActiveStudents().sort((a, b) => a.name.localeCompare(b.name, "tr"));
+    sel.innerHTML = activeStu.length
+      ? activeStu.map((s) => `<option value="${escHtml(s.id)}">${escHtml(s.name)} (${escHtml(s.grup)})</option>`).join("")
+      : `<option value="">Aktif talebe yok</option>`;
+    if (preselectStudentId) sel.value = preselectStudentId;
+  }
+  const today = getTodayParts().ymd;
+  if ($("leaveStartInput") && !$("leaveStartInput").value) $("leaveStartInput").value = today;
+  if ($("leaveEndInput") && !$("leaveEndInput").value) $("leaveEndInput").value = addDaysYmd(today, 2);
+
+  const list = state.leaves || [];
+  if ($("adminLeaveCount")) $("adminLeaveCount").textContent = String(list.length);
+  if ($("mobLeaveBadge")) $("mobLeaveBadge").textContent = String(list.length);
+  const box = $("adminLeavesList");
+  if (!box) return;
+  box.innerHTML = list.length ? list.map((lv) => {
+    const st = state.students.find((x) => x.id === lv.studentId);
+    const sName = st ? st.name : (lv.studentName || "Talebe");
+    const isNow = lv.startDate <= today && today <= lv.endDate;
+    return `<div class="manage-row">
+      <div>
+        <div class="manage-row-name">
+          ${escHtml(sName)}
+          <span class="leave-badge ${lv.status === "H" ? "is-h" : "is-i"}">${lv.status === "H" ? "Hasta / Revir" : "İzinli / Evci"}</span>
+          ${isNow ? `<span class="auto-leave-tag">Aktif</span>` : ""}
+        </div>
+        <div class="manage-row-sub">${escHtml(formatDateTrShort(lv.startDate))} – ${escHtml(formatDateTrShort(lv.endDate))}${lv.note ? ` • ${escHtml(lv.note)}` : ""}</div>
+      </div>
+      <div class="manage-row-btns">
+        <button type="button" class="btn-danger-xs" data-del-leave="${escHtml(lv.id)}">Sil</button>
+      </div>
+    </div>`;
+  }).join("") : `<div class="card-sub">Henüz çok günlük izin veya revir kaydı eklenmedi.</div>`;
+}
+
+// ---------- 3. KAYDEDİLMEMİŞ DEĞİŞİKLİK KORUMASI ----------
+function guardUnsavedChanges(proceedFn) {
+  if (state.activeTab === "yoklama" && state.isDraftDirty) {
+    state.pendingUnsavedAction = proceedFn;
+    $("unsavedModal").classList.remove("hidden");
+    return;
+  }
+  proceedFn();
+}
+
+// ---------- 4. GÜNLÜK GENEL ÖZET & WHATSAPP GÖRSEL KART (PNG CANVAS) ----------
+function collectDailySummaryData(typeId, dateYmd) {
+  const tObj = getYoklamaType(typeId) || state.settings.yoklamaTypes[0];
+  const eligible = getEligibleStudentsForType(tObj);
+  const sessList = tObj.sessions || [];
+  let doneCount = 0;
+  let totV = 0, totY = 0, totI = 0, totH = 0, totG = 0, totAll = 0;
+  const absentMap = {};
+
+  const rows = sessList.map((s) => {
+    const lg = state.logsByKey[`${dateYmd}|${tObj.id}|${s.id}`];
+    const rec = (lg && lg.records) ? lg.records : {};
+    const notes = (lg && lg.notes) ? lg.notes : {};
+    const keys = Object.keys(rec);
+    const hasData = keys.length > 0;
+    if (hasData) doneCount++;
+    let cV = 0, cY = 0, cI = 0, cH = 0, cG = 0;
+    eligible.forEach((st) => {
+      const v = rec[st.id];
+      if (!v) return;
+      if (v === "V") cV++;
+      else if (v === "Y") {
+        cY++;
+        if (!absentMap[st.id]) absentMap[st.id] = { student: st, status: "Y", sessions: [], note: "" };
+        absentMap[st.id].sessions.push(s.name);
+        if (notes[st.id]) absentMap[st.id].note = notes[st.id];
+      } else if (v === "I") { cI++; }
+      else if (v === "H") { cH++; }
+      else if (v === "G") { cG++; }
+    });
+    const t = cV + cY + cI + cH + cG;
+    totV += cV; totY += cY; totI += cI; totH += cH; totG += cG; totAll += t;
+    const pct = t ? Math.round(((cV + cG) / t) * 100) : 0;
+    return {
+      sessionName: s.name,
+      hasData,
+      hocaName: (lg && lg.hocaName) ? lg.hocaName : "Alınmadı",
+      pct, cV, cY, cI, cH, cG, total: t
+    };
+  });
+
+  const overallPct = totAll ? (((totV + totG) / totAll) * 100).toFixed(1).replace(".", ",") : "0,0";
+  const absentees = Object.values(absentMap).sort((a, b) => b.sessions.length - a.sessions.length);
+  return {
+    typeObj: tObj, dateYmd, totalStudents: eligible.length,
+    doneCount, totalSessions: sessList.length,
+    overallPct, overallPctNum: totAll ? Math.round(((totV + totG) / totAll) * 100) : 0,
+    totV, totY, totI, totH, totG, rows, absentees
+  };
+}
+
+function buildDailyGeneralSummaryText(typeId, dateYmd) {
+  const d = collectDailySummaryData(typeId, dateYmd);
+  const sName = (state.settings.schoolName || "ROWHA SHAHJALAL").toUpperCase();
+  const lines = [
+    `*${sName}*`,
+    `GÜNLÜK GENEL YOKLAMA ÖZETİ (${d.typeObj.name})`,
+    `Tarih: ${formatDateTrLong(d.dateYmd)}`,
+    `Tamamlanan: ${d.doneCount}/${d.totalSessions} Vakit • Genel Katılım: %${d.overallPct}`,
+    `────────────────────────`
+  ];
+  d.rows.forEach((r) => {
+    lines.push(r.hasData
+      ? `• ${r.sessionName}: %${r.pct} (${r.cV} Var, ${r.cY} Yok) — ${r.hocaName}`
+      : `• ${r.sessionName}: Henüz alınmadı`);
+  });
+  if (d.absentees.length) {
+    lines.push(``, `*GÜN İÇİ YOK OLAN TALEBELER (${d.absentees.length}):*`);
+    d.absentees.forEach((a) => {
+      const nt = a.note ? ` — ${a.note}` : "";
+      lines.push(`• ${a.student.name} (${a.student.grup}): ${a.sessions.join(", ")}${nt}`);
+    });
+  } else if (d.doneCount > 0) {
+    lines.push(``, `Maşallah — Bugün devamsız talebe bulunmamaktadır.`);
+  }
+  return lines.join("\n");
+}
+
+function loadCanvasImage(src) {
+  return new Promise((resolve) => {
+    if (!src) { resolve(null); return; }
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.onload = () => resolve(img);
+    img.onerror = () => resolve(null);
+    img.src = src;
+  });
+}
+
+function drawRoundedRect(ctx, x, y, w, h, r) {
+  const rr = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + rr, y);
+  ctx.arcTo(x + w, y, x + w, y + h, rr);
+  ctx.arcTo(x + w, y + h, x, y + h, rr);
+  ctx.arcTo(x, y + h, x, y, rr);
+  ctx.arcTo(x, y, x + w, y, rr);
+  ctx.closePath();
+}
+
+async function generateWhatsAppCardPng(scope) {
+  const s = state.settings;
+  const sName = (s.schoolName || "ROWHA SHAHJALAL").toUpperCase();
+  const logoSrc = (s.logoData && s.logoData.startsWith("data:image/")) ? s.logoData : "icon-192.png";
+  const logoImg = await loadCanvasImage(logoSrc);
+
+  const W = 760;
+  const pad = 34;
+
+  if (scope === "daily") {
+    const tId = state.activeTab === "raporlar" ? state.repTypeId : state.settings.yoklamaTypes[0].id;
+    const dYmd = state.activeTab === "yoklama" ? state.selectedDate : getTodayParts().ymd;
+    const d = collectDailySummaryData(tId, dYmd);
+    const absShow = d.absentees.slice(0, 12);
+    const H = 415 + d.rows.length * 46 + (absShow.length ? 64 + absShow.length * 34 : 52) + 54;
+
+    const cvs = document.createElement("canvas");
+    cvs.width = W * 2; cvs.height = H * 2;
+    const ctx = cvs.getContext("2d");
+    ctx.scale(2, 2);
+
+    // Card Canvas Background
+    ctx.fillStyle = "#F9F7F2";
+    ctx.fillRect(0, 0, W, H);
+
+    // Header Banner
+    const hdrH = 196;
+    const hg = ctx.createLinearGradient(0, 0, W, hdrH);
+    hg.addColorStop(0, "#091B2E");
+    hg.addColorStop(0.6, "#0F2942");
+    hg.addColorStop(1, "#1A446E");
+    ctx.fillStyle = hg;
+    ctx.fillRect(0, 0, W, hdrH);
+    ctx.fillStyle = "#C99738";
+    ctx.fillRect(0, hdrH - 4, W, 4);
+
+    // Logo
+    if (logoImg) {
+      ctx.save();
+      ctx.beginPath(); ctx.arc(W / 2, 52, 30, 0, Math.PI * 2); ctx.clip();
+      ctx.drawImage(logoImg, W / 2 - 30, 22, 60, 60);
+      ctx.restore();
+      ctx.strokeStyle = "#E7D2A2"; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(W / 2, 52, 31, 0, Math.PI * 2); ctx.stroke();
+    }
+
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#FFFFFF";
+    ctx.font = "800 24px 'Plus Jakarta Sans', Arial, sans-serif";
+    ctx.fillText(sName.slice(0, 34), W / 2, 114);
+    ctx.fillStyle = "#F6DF98";
+    ctx.font = "700 15px 'Plus Jakarta Sans', Arial, sans-serif";
+    ctx.fillText(`GÜNLÜK GENEL ÖZET • ${d.typeObj.name.toUpperCase()}`, W / 2, 139);
+
+    // Pill
+    drawRoundedRect(ctx, W / 2 - 175, 152, 350, 28, 14);
+    ctx.fillStyle = "rgba(255,255,255,0.14)"; ctx.fill();
+    ctx.fillStyle = "#F8FAFC"; ctx.font = "700 13px 'Plus Jakarta Sans', Arial, sans-serif";
+    ctx.fillText(`${d.doneCount}/${d.totalSessions} VAKİT TAMAMLANDI • ${formatDateTrLong(d.dateYmd)}`, W / 2, 171);
+
+    // Overall Ring
+    const rCx = W / 2, rCy = hdrH + 74, rRad = 48;
+    ctx.beginPath(); ctx.arc(rCx, rCy, rRad, 0, Math.PI * 2);
+    ctx.strokeStyle = "#E5E0D5"; ctx.lineWidth = 9; ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(rCx, rCy, rRad, -Math.PI / 2, -Math.PI / 2 + (Math.PI * 2 * d.overallPctNum / 100));
+    ctx.strokeStyle = "#C99738"; ctx.lineWidth = 9; ctx.lineCap = "round"; ctx.stroke();
+
+    ctx.fillStyle = "#0F2942"; ctx.font = "800 22px 'Plus Jakarta Sans', Arial, sans-serif";
+    ctx.fillText(`%${d.overallPct}`, rCx, rCy + 4);
+    ctx.fillStyle = "#64748B"; ctx.font = "700 11px 'Plus Jakarta Sans', Arial, sans-serif";
+    ctx.fillText("Günlük Katılım", rCx, rCy + 22);
+    ctx.fillText(`Toplam ${d.totalStudents} Aktif Talebe • ${d.totV} Var • ${d.totY} Yok • ${d.totI + d.totH} İzinli/Hasta`, rCx, rCy + 68);
+
+    // Session Bars
+    let y = hdrH + 164;
+    ctx.textAlign = "left";
+    d.rows.forEach((r) => {
+      drawRoundedRect(ctx, pad, y, W - pad * 2, 38, 10);
+      ctx.fillStyle = "#FFFFFF"; ctx.fill();
+      ctx.strokeStyle = "#E7E2D8"; ctx.lineWidth = 1; ctx.stroke();
+
+      ctx.fillStyle = "#0F2942"; ctx.font = "800 14px 'Plus Jakarta Sans', Arial, sans-serif";
+      ctx.fillText(r.sessionName, pad + 14, y + 24);
+      ctx.fillStyle = "#64748B"; ctx.font = "600 12.5px 'Plus Jakarta Sans', Arial, sans-serif";
+      ctx.fillText(r.hasData ? r.hocaName.slice(0, 22) : "Alınmadı", pad + 112, y + 24);
+
+      const barX = pad + 290, barW = 290, barH = 10;
+      drawRoundedRect(ctx, barX, y + 14, barW, barH, 5);
+      ctx.fillStyle = "#EAE6DC"; ctx.fill();
+      if (r.hasData && r.pct > 0) {
+        drawRoundedRect(ctx, barX, y + 14, Math.max(12, (barW * r.pct) / 100), barH, 5);
+        ctx.fillStyle = r.pct >= 90 ? "#C99738" : (r.pct >= 75 ? "#0F2942" : "#DC2626");
+        ctx.fill();
+      }
+      ctx.textAlign = "right";
+      ctx.fillStyle = r.hasData ? "#0F2942" : "#94A3B8";
+      ctx.font = "800 13.5px 'Plus Jakarta Sans', Arial, sans-serif";
+      ctx.fillText(r.hasData ? `%${r.pct}` : "—", W - pad - 14, y + 24);
+      ctx.textAlign = "left";
+      y += 46;
+    });
+
+    // Daily Absentees
+    y += 14;
+    if (absShow.length) {
+      ctx.fillStyle = "#0F2942"; ctx.font = "800 13px 'Plus Jakarta Sans', Arial, sans-serif";
+      ctx.fillText(`GÜN İÇİ YOK OLAN TALEBELER (${d.absentees.length})`, pad, y + 14);
+      y += 26;
+      absShow.forEach((a) => {
+        drawRoundedRect(ctx, pad, y, W - pad * 2, 28, 8);
+        ctx.fillStyle = "#FFFFFF"; ctx.fill();
+        ctx.strokeStyle = "#F1D4D4"; ctx.lineWidth = 1; ctx.stroke();
+        ctx.fillStyle = "#1E293B"; ctx.font = "700 12.5px 'Plus Jakarta Sans', Arial, sans-serif";
+        ctx.fillText(`• ${a.student.name} (${a.student.grup})`, pad + 10, y + 18);
+        ctx.textAlign = "right";
+        ctx.fillStyle = "#B91C1C"; ctx.font = "700 12px 'Plus Jakarta Sans', Arial, sans-serif";
+        ctx.fillText(a.sessions.join(", "), W - pad - 10, y + 18);
+        ctx.textAlign = "left";
+        y += 34;
+      });
+    } else {
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#059669"; ctx.font = "700 14px 'Plus Jakarta Sans', Arial, sans-serif";
+      ctx.fillText(d.doneCount ? "Maşallah — Bugün devamsız talebe bulunmamaktadır." : "Bugün henüz yoklama kaydı girilmedi.", W / 2, y + 22);
+    }
+
+    // Footer
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#94A3B8"; ctx.font = "600 11.5px 'Plus Jakarta Sans', Arial, sans-serif";
+    ctx.fillText(`${s.schoolName || "Rowha Shahjalal"} • Talebe Yoklama Online Sistemi`, W / 2, H - 18);
+
+    return { dataUrl: cvs.toDataURL("image/png"), filename: `Gunluk_Ozet_${d.dateYmd}.png` };
+  }
+
+  // ---- SINGLE SESSION CARD (VAKİT YOKLAMA KARTI PNG) ----
+  const typeObj = getYoklamaType(state.selectedTypeId);
+  const sObj = typeObj.sessions.find((x) => x.id === state.selectedSessionId);
+  const visible = getCurrentlyVisibleStudents();
+  const hocaInfo = resolveEffectiveHoca(typeObj);
+  const hocaObj = findHocaObj(hocaInfo.name);
+  const hocaImg = hocaObj && hocaObj.photoData ? await loadCanvasImage(hocaObj.photoData) : null;
+  const curLog = state.logsByKey[`${state.selectedDate}|${typeObj.id}|${state.selectedSessionId}`];
+  const rec = (curLog && curLog.records) ? curLog.records : state.draftRecords;
+  const notes = (curLog && curLog.notes) ? curLog.notes : state.draftNotes;
+
+  let cV = 0, cY = 0, cI = 0, cH = 0, cG = 0;
+  const issueRows = [];
+  visible.forEach((st) => {
+    const v = rec[st.id];
+    const nt = notes[st.id] ? ` • ${notes[st.id]}` : "";
+    if (v === "V") cV++;
+    else if (v === "Y") { cY++; issueRows.push({ name: st.name, grup: st.grup, tag: "Yok", note: nt, kind: "Y" }); }
+    else if (v === "I") { cI++; issueRows.push({ name: st.name, grup: st.grup, tag: "İzinli", note: nt, kind: "I" }); }
+    else if (v === "H") { cH++; issueRows.push({ name: st.name, grup: st.grup, tag: "Hasta", note: nt, kind: "H" }); }
+    else if (v === "G") { cG++; issueRows.push({ name: st.name, grup: st.grup, tag: "Geç", note: nt, kind: "G" }); }
+  });
+  const total = cV + cY + cI + cH + cG;
+  const pctStr = total ? (((cV + cG) / total) * 100).toFixed(1).replace(".", ",") : "0,0";
+  const showIssues = issueRows.slice(0, 14);
+  const H = 370 + (showIssues.length ? 44 + showIssues.length * 38 : 60) + (issueRows.length > 14 ? 26 : 0) + 46;
+
+  const cvs = document.createElement("canvas");
+  cvs.width = W * 2; cvs.height = H * 2;
+  const ctx = cvs.getContext("2d");
+  ctx.scale(2, 2);
+
+  ctx.fillStyle = "#F9F7F2";
+  ctx.fillRect(0, 0, W, H);
+
+  // Header
+  const hdrH = 220;
+  const hg = ctx.createLinearGradient(0, 0, W, hdrH);
+  hg.addColorStop(0, "#091B2E");
+  hg.addColorStop(0.58, "#0F2942");
+  hg.addColorStop(1, "#1B4874");
+  ctx.fillStyle = hg;
+  ctx.fillRect(0, 0, W, hdrH);
+  ctx.fillStyle = "#C99738";
+  ctx.fillRect(0, hdrH - 4, W, 4);
+
+  if (logoImg) {
+    ctx.save();
+    ctx.beginPath(); ctx.arc(W / 2, 48, 28, 0, Math.PI * 2); ctx.clip();
+    ctx.drawImage(logoImg, W / 2 - 28, 20, 56, 56);
+    ctx.restore();
+    ctx.strokeStyle = "#E7D2A2"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(W / 2, 48, 29, 0, Math.PI * 2); ctx.stroke();
+  }
+
+  ctx.textAlign = "center";
+  ctx.fillStyle = "#FFFFFF";
+  ctx.font = "800 23px 'Plus Jakarta Sans', Arial, sans-serif";
+  ctx.fillText(sName.slice(0, 34), W / 2, 108);
+  ctx.fillStyle = "#F6DF98";
+  ctx.font = "700 15px 'Plus Jakarta Sans', Arial, sans-serif";
+  ctx.fillText(`${(sObj ? sObj.name : "").toUpperCase()} VAKTİ YOKLAMA RAPORU`, W / 2, 132);
+  ctx.fillStyle = "rgba(255,255,255,0.82)";
+  ctx.font = "600 13px 'Plus Jakarta Sans', Arial, sans-serif";
+  ctx.fillText(formatDateTrLong(state.selectedDate), W / 2, 152);
+
+  // Hoca badge bar with circular photo
+  drawRoundedRect(ctx, pad, 166, W - pad * 2, 40, 20);
+  ctx.fillStyle = "rgba(255,255,255,0.12)"; ctx.fill();
+  ctx.strokeStyle = "rgba(246,223,152,0.42)"; ctx.lineWidth = 1; ctx.stroke();
+
+  const avX = pad + 26, avY = 186;
+  ctx.save();
+  ctx.beginPath(); ctx.arc(avX, avY, 16, 0, Math.PI * 2); ctx.clip();
+  if (hocaImg) {
+    ctx.drawImage(hocaImg, avX - 16, avY - 16, 32, 32);
+  } else {
+    ctx.fillStyle = "#C99738"; ctx.fillRect(avX - 16, avY - 16, 32, 32);
+    ctx.fillStyle = "#0F2942"; ctx.font = "800 12px 'Plus Jakarta Sans', Arial, sans-serif";
+    ctx.fillText(getInitials(hocaInfo.name || "H"), avX, avY + 4);
+  }
+  ctx.restore();
+  ctx.strokeStyle = "#F6DF98"; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.arc(avX, avY, 16.5, 0, Math.PI * 2); ctx.stroke();
+
+  ctx.textAlign = "left";
+  ctx.fillStyle = "#FFFFFF"; ctx.font = "700 14px 'Plus Jakarta Sans', Arial, sans-serif";
+  const grpTxt = (typeObj.targetMode === "grup" && state.selectedGroupByType[typeObj.id]) ? ` • ${state.selectedGroupByType[typeObj.id]}` : "";
+  ctx.fillText(`Sorumlu: ${hocaInfo.name || "Belirtilmedi"}${grpTxt}`, pad + 52, 191);
+
+  // KPI Pills Row (5 boxes)
+  const kpis = [
+    { val: String(cV), lbl: "Var", bg: "#E7F6EC", bd: "#A7E2BC", tx: "#0F6E3D" },
+    { val: String(cY), lbl: "Yok", bg: "#FDECEC", bd: "#F5BABA", tx: "#B91C1C" },
+    { val: String(cI), lbl: "İzinli", bg: "#FEF5E4", bd: "#F3D396", tx: "#A16207" },
+    { val: String(cH + cG), lbl: cG > 0 ? "Hasta/Geç" : "Hasta", bg: "#ECF3FB", bd: "#BFD6F2", tx: "#1D4ED8" },
+    { val: `%${pctStr}`, lbl: "Katılım", bg: "#F9F1DC", bd: "#DFBE74", tx: "#85580D" }
+  ];
+  const gap = 10;
+  const kw = (W - pad * 2 - gap * 4) / 5;
+  let ky = hdrH + 22;
+  kpis.forEach((k, idx) => {
+    const kx = pad + idx * (kw + gap);
+    drawRoundedRect(ctx, kx, ky, kw, 72, 13);
+    ctx.fillStyle = k.bg; ctx.fill();
+    ctx.strokeStyle = k.bd; ctx.lineWidth = 1.2; ctx.stroke();
+    ctx.textAlign = "center";
+    ctx.fillStyle = k.tx; ctx.font = "800 22px 'Plus Jakarta Sans', Arial, sans-serif";
+    ctx.fillText(k.val, kx + kw / 2, ky + 36);
+    ctx.font = "700 12px 'Plus Jakarta Sans', Arial, sans-serif";
+    ctx.fillText(k.lbl, kx + kw / 2, ky + 56);
+  });
+
+  // Absentees / Notes Section
+  let y = ky + 96;
+  ctx.textAlign = "left";
+  if (showIssues.length) {
+    ctx.fillStyle = "#0F2942"; ctx.font = "800 13.5px 'Plus Jakarta Sans', Arial, sans-serif";
+    ctx.fillText(`DEVAMSIZ & İZİNLİ TALEBELER (${issueRows.length})`, pad, y + 12);
+    y += 26;
+    const tagColors = {
+      Y: { bg: "#FDECEC", tx: "#B91C1C" },
+      I: { bg: "#FEF5E4", tx: "#A16207" },
+      H: { bg: "#ECF3FB", tx: "#1D4ED8" },
+      G: { bg: "#F3E8FF", tx: "#7E22CE" }
+    };
+    showIssues.forEach((it) => {
+      drawRoundedRect(ctx, pad, y, W - pad * 2, 32, 9);
+      ctx.fillStyle = "#FFFFFF"; ctx.fill();
+      ctx.strokeStyle = "#E7E2D8"; ctx.lineWidth = 1; ctx.stroke();
+      ctx.fillStyle = "#1E293B"; ctx.font = "700 13px 'Plus Jakarta Sans', Arial, sans-serif";
+      const fullTxt = `${it.name} (${it.grup})${it.note}`.slice(0, 56);
+      ctx.fillText(`• ${fullTxt}`, pad + 12, y + 20);
+      const tc = tagColors[it.kind] || tagColors.Y;
+      drawRoundedRect(ctx, W - pad - 76, y + 6, 66, 20, 10);
+      ctx.fillStyle = tc.bg; ctx.fill();
+      ctx.textAlign = "center";
+      ctx.fillStyle = tc.tx; ctx.font = "800 11px 'Plus Jakarta Sans', Arial, sans-serif";
+      ctx.fillText(it.tag, W - pad - 43, y + 20);
+      ctx.textAlign = "left";
+      y += 38;
+    });
+    if (issueRows.length > 14) {
+      ctx.fillStyle = "#64748B"; ctx.font = "600 12px 'Plus Jakarta Sans', Arial, sans-serif";
+      ctx.fillText(`+ ${issueRows.length - 14} talebe daha (tüm liste için metin özetini kullanabilirsiniz).`, pad, y + 12);
+    }
+  } else {
+    drawRoundedRect(ctx, pad, y, W - pad * 2, 46, 12);
+    ctx.fillStyle = "#E7F6EC"; ctx.fill();
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#0F6E3D"; ctx.font = "800 14.5px 'Plus Jakarta Sans', Arial, sans-serif";
+    ctx.fillText("Maşallah — Tüm talebeler bu vakitte eksiksiz katıldı.", W / 2, y + 28);
+  }
+
+  ctx.textAlign = "center";
+  ctx.fillStyle = "#94A3B8"; ctx.font = "600 11.5px 'Plus Jakarta Sans', Arial, sans-serif";
+  ctx.fillText(`${s.schoolName || "Rowha Shahjalal"} • Talebe Yoklama Online Sistemi`, W / 2, H - 18);
+
+  const safeSess = (sObj ? sObj.name : "Vakit").replace(/[^a-zA-Z0-9ığüşöçİĞÜŞÖÇ]+/g, "_");
+  return { dataUrl: cvs.toDataURL("image/png"), filename: `Yoklama_${state.selectedDate}_${safeSess}.png` };
+}
+
+function syncWaModalModeUi() {
+  const isImg = state.waModalMode === "image";
+  if ($("waModeToggle")) {
+    $("waModeToggle").querySelectorAll("[data-wa-mode]").forEach((b) => {
+      b.classList.toggle("active", b.getAttribute("data-wa-mode") === state.waModalMode);
+    });
+  }
+  if ($("waImagePreviewWrap")) $("waImagePreviewWrap").classList.toggle("hidden", !isImg);
+  if ($("waTextPreviewWrap")) $("waTextPreviewWrap").classList.toggle("hidden", isImg);
+  if ($("downloadWaImgBtn")) $("downloadWaImgBtn").classList.toggle("hidden", !isImg);
+  if ($("shareWaBtn")) $("shareWaBtn").textContent = isImg ? "WhatsApp ile Görsel Paylaş" : "WhatsApp ile Metin Paylaş";
+}
+
+async function refreshWaCardImagePreview() {
+  const res = await generateWhatsAppCardPng(state.waShareScope);
+  state.waLastImageDataUrl = res.dataUrl;
+  state.waLastImageFilename = res.filename;
+  if ($("waCardPreviewImg")) $("waCardPreviewImg").src = res.dataUrl;
+}
+
+async function dataUrlToPngBlob(dataUrl) {
+  const res = await fetch(dataUrl);
+  return await res.blob();
+}
+
+async function handleWhatsAppPrimaryShare() {
+  const txt = $("waPreviewBox") ? $("waPreviewBox").textContent : buildWhatsAppSummaryText();
+  if (state.waModalMode === "text") {
+    window.open(`https://wa.me/?text=${encodeURIComponent(txt)}`, "_blank", "noopener");
+    return;
+  }
+  if (!state.waLastImageDataUrl) await refreshWaCardImagePreview();
+  try {
+    const blob = await dataUrlToPngBlob(state.waLastImageDataUrl);
+    const file = new File([blob], state.waLastImageFilename || "yoklama-ozeti.png", { type: "image/png" });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({ files: [file], title: $("waConfirmTitle").textContent || "Yoklama Özeti" });
+      return;
+    }
+  } catch (err) {
+    if (err && err.name === "AbortError") return;
+  }
+  // Masaüstü tarayıcı fallback: Panoya kopyalamayı dene + indir
+  downloadWaCardPng();
+  showToast("Görsel indirildi! WhatsApp Web'e sürükleyip bırakabilir veya 'Panoya Kopyala' ile yapıştırabilirsiniz.");
+}
+
+function downloadWaCardPng() {
+  if (!state.waLastImageDataUrl) return;
+  const a = document.createElement("a");
+  a.href = state.waLastImageDataUrl;
+  a.download = state.waLastImageFilename || "yoklama-ozeti.png";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+}
+
+async function handleWhatsAppCopy() {
+  if (state.waModalMode === "image" && state.waLastImageDataUrl && window.ClipboardItem && navigator.clipboard && navigator.clipboard.write) {
+    try {
+      const blob = await dataUrlToPngBlob(state.waLastImageDataUrl);
+      await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
+      showToast("Görsel kart panoya kopyalandı — WhatsApp'ta Ctrl+V ile yapıştırabilirsiniz.");
+      return;
+    } catch (_) {}
+  }
+  const txt = $("waPreviewBox") ? $("waPreviewBox").textContent : buildWhatsAppSummaryText();
+  try { await navigator.clipboard.writeText(txt); }
+  catch (_) { const ta = document.createElement("textarea"); ta.value = txt; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); }
+  showToast("Özet metin panoya kopyalandı.");
+}
+
+// ---------- 5. MASTER YEDEK (.xlsx — TALEBE, HOCA, İZİN & AYARLAR) ----------
+async function exportMasterBackupExcel() {
+  setLoading(true, "Master yedek Excel hazırlanıyor...");
+  try {
+    const ExcelJS = await loadExternalScript("https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js", "ExcelJS");
+    const wb = new ExcelJS.Workbook();
+    wb.creator = state.settings.schoolName || "Rowha Shahjalal";
+    wb.created = new Date();
+
+    const styleHeader = (ws, cols) => {
+      ws.columns = cols;
+      const r1 = ws.getRow(1);
+      r1.font = { bold: true, color: { argb: "FFFFFFFF" }, size: 11 };
+      r1.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF0F2942" } };
+      r1.alignment = { vertical: "middle", horizontal: "center" };
+      r1.height = 24;
+      ws.views = [{ state: "frozen", ySplit: 1 }];
+    };
+
+    const ws1 = wb.addWorksheet("Talebeler");
+    styleHeader(ws1, [
+      { header: "ID", key: "id", width: 14 },
+      { header: "Ad Soyad", key: "name", width: 26 },
+      { header: "Nevi", key: "nevi", width: 16 },
+      { header: "Grup", key: "grup", width: 16 },
+      { header: "Aktif", key: "active", width: 10 },
+      { header: "Veli Telefon", key: "parentPhone", width: 18 },
+      { header: "Durum Notu", key: "statusNote", width: 22 }
+    ]);
+    state.students.forEach((s) => ws1.addRow({
+      id: s.id, name: s.name, nevi: s.nevi || "", grup: s.grup || "",
+      active: s.active !== false ? "Aktif" : "Arşiv",
+      parentPhone: s.parentPhone || "", statusNote: s.statusNote || ""
+    }));
+
+    const ws2 = wb.addWorksheet("Hocalar");
+    styleHeader(ws2, [
+      { header: "ID", key: "id", width: 14 },
+      { header: "Hoca Adı", key: "name", width: 24 },
+      { header: "Görev / Not", key: "role", width: 22 },
+      { header: "Sorumlu Gruplar", key: "groups", width: 24 },
+      { header: "Fotoğraf Durumu", key: "photo", width: 16 }
+    ]);
+    state.hocas.forEach((h) => ws2.addRow({
+      id: h.id, name: h.name, role: h.role || "",
+      groups: (h.groups || []).join(", "),
+      photo: h.photoData ? "Yüklü" : "Yok"
+    }));
+
+    const ws3 = wb.addWorksheet("Izinler");
+    styleHeader(ws3, [
+      { header: "Talebe", key: "name", width: 24 },
+      { header: "Başlangıç", key: "start", width: 14 },
+      { header: "Bitiş", key: "end", width: 14 },
+      { header: "Durum", key: "status", width: 14 },
+      { header: "Açıklama", key: "note", width: 28 }
+    ]);
+    (state.leaves || []).forEach((lv) => {
+      const st = state.students.find((x) => x.id === lv.studentId);
+      ws3.addRow({
+        name: st ? st.name : lv.studentName,
+        start: lv.startDate, end: lv.endDate,
+        status: lv.status === "H" ? "Hasta/Revir" : "İzinli/Evci",
+        note: lv.note || ""
+      });
+    });
+
+    const ws4 = wb.addWorksheet("Ayarlar");
+    styleHeader(ws4, [{ header: "Parametre", key: "k", width: 24 }, { header: "Değer", key: "v", width: 42 }]);
+    [
+      ["Kurum Adı", state.settings.schoolName],
+      ["Slogan", state.settings.slogan],
+      ["Saat Dilimi", getTz()],
+      ["Varsayılan Mevsim", state.settings.seasonMode || "auto"],
+      ["Kritik Peş Peşe Eşik", String(state.settings.critConsec || 3)],
+      ["Kritik Haftalık Eşik", String(state.settings.critWeekly || 5)],
+      ["Hızlı Açıklamalar", state.settings.quickNotes || NOTE_PRESETS.join(", ")],
+      ["Yedek Tarihi", getTodayParts().ymd]
+    ].forEach(([k, v]) => ws4.addRow({ k, v: v || "" }));
+
+    const buf = await wb.xlsx.writeBuffer();
+    const blob = new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `Rowha_Shahjalal_Master_Yedek_${getTodayParts().ymd}.xlsx`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+    showToast("Master yedek Excel indirildi.");
+  } catch (err) {
+    showToast("Yedek alınamadı: " + err.message);
+  } finally { setLoading(false); }
+}
+
+function bindV25Events() {
+  // Hoca Fotoğraf Yükleme & Kadraj Sliders
+  if ($("hocaPhotoInput")) {
+    $("hocaPhotoInput").addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          state.hocaPhotoDraft.rawImg = img;
+          state.hocaPhotoDraft.zoom = 100;
+          state.hocaPhotoDraft.offsetY = -8;
+          if ($("hocaCropZoom")) $("hocaCropZoom").value = "100";
+          if ($("hocaCropY")) $("hocaCropY").value = "-8";
+          if ($("hocaCropSliders")) $("hocaCropSliders").classList.remove("hidden");
+          renderCroppedHocaPhoto();
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+  if ($("hocaCropZoom")) {
+    $("hocaCropZoom").addEventListener("input", (e) => {
+      state.hocaPhotoDraft.zoom = Number(e.target.value) || 100;
+      renderCroppedHocaPhoto();
+    });
+  }
+  if ($("hocaCropY")) {
+    $("hocaCropY").addEventListener("input", (e) => {
+      state.hocaPhotoDraft.offsetY = Number(e.target.value) || 0;
+      renderCroppedHocaPhoto();
+    });
+  }
+  if ($("hocaPhotoRemoveBtn")) {
+    $("hocaPhotoRemoveBtn").addEventListener("click", () => resetHocaPhotoEditor(""));
+  }
+  if ($("newHocaName")) {
+    $("newHocaName").addEventListener("input", () => {
+      if (!state.hocaPhotoDraft.dataUrl) syncHocaPhotoPreviewUi();
+    });
+  }
+
+  // WhatsApp Mode Toggle & Download PNG & Günlük Genel Özet Triggers
+  if ($("waModeToggle")) {
+    $("waModeToggle").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-wa-mode]");
+      if (!btn) return;
+      state.waModalMode = btn.getAttribute("data-wa-mode");
+      syncWaModalModeUi();
+    });
+  }
+  if ($("downloadWaImgBtn")) $("downloadWaImgBtn").addEventListener("click", downloadWaCardPng);
+  if ($("homeDailyWaBtn")) $("homeDailyWaBtn").addEventListener("click", () => openWaConfirmModal("daily"));
+  if ($("repDailyWaBtn")) $("repDailyWaBtn").addEventListener("click", () => openWaConfirmModal("daily"));
+
+  // Toplu İzin / Revir Form & Delete & Shortcut from Student Detail
+  if ($("leaveForm")) {
+    $("leaveForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const studentId = $("leaveStudentSelect").value;
+      const startDate = $("leaveStartInput").value;
+      const endDate = $("leaveEndInput").value;
+      const status = $("leaveStatusSelect").value || "I";
+      const note = $("leaveNoteInput").value.trim();
+      if (!studentId || !startDate || !endDate) return;
+      if (endDate < startDate) { showToast("Bitiş tarihi başlangıç tarihinden önce olamaz."); return; }
+      const st = state.students.find((x) => x.id === studentId);
+      setLoading(true, "İzin kaydı ekleniyor...");
+      try {
+        const res = await apiPost({
+          action: "saveLeave", pin: state.pin,
+          leave: { studentId, studentName: st ? st.name : "", startDate, endDate, status, note, createdBy: state.role === "admin" ? "Yönetici" : "Hoca" }
+        });
+        state.leaves = res.leaves || [];
+        $("leaveNoteInput").value = "";
+        renderAdminLeavesPanel();
+        showToast("Çok günlük izin/revir kaydı eklendi.");
+      } catch (err) { showToast("Hata: " + err.message); }
+      finally { setLoading(false); }
+    });
+  }
+  if ($("adminLeavesList")) {
+    $("adminLeavesList").addEventListener("click", async (e) => {
+      const del = e.target.closest("[data-del-leave]");
+      if (!del) return;
+      if (!confirm("Bu izin kaydını silmek istediğinize emin misiniz?")) return;
+      setLoading(true, "Siliniyor...");
+      try {
+        const res = await apiPost({ action: "deleteLeave", pin: state.pin, id: del.getAttribute("data-del-leave") });
+        state.leaves = res.leaves || [];
+        renderAdminLeavesPanel();
+        showToast("İzin kaydı silindi.");
+      } catch (err) { showToast("Hata: " + err.message); }
+      finally { setLoading(false); }
+    });
+  }
+  if ($("sdAddLeaveBtn")) {
+    $("sdAddLeaveBtn").addEventListener("click", () => {
+      const sid = state.detailStudentId;
+      $("studentDetailModal").classList.add("hidden");
+      if (state.role !== "admin") {
+        showToast("Çok günlük izin kaydı için Yönetici PIN ile giriş yapınız.");
+        return;
+      }
+      state.activeAdminTab = "leaves";
+      state.adminMobileInSub = true;
+      switchMainTab("yonetim");
+      renderAdminLeavesPanel(sid);
+    });
+  }
+
+  // Kaydedilmemiş Değişiklik Uyarı Penceresi
+  const closeUnsaved = () => { $("unsavedModal").classList.add("hidden"); state.pendingUnsavedAction = null; };
+  if ($("unsavedCancelBtn")) $("unsavedCancelBtn").addEventListener("click", closeUnsaved);
+  if ($("unsavedCancelXBtn")) $("unsavedCancelXBtn").addEventListener("click", closeUnsaved);
+  if ($("unsavedDiscardBtn")) {
+    $("unsavedDiscardBtn").addEventListener("click", () => {
+      const fn = state.pendingUnsavedAction;
+      state.isDraftDirty = false;
+      closeUnsaved();
+      if (fn) fn();
+    });
+  }
+  if ($("unsavedSaveAndGoBtn")) {
+    $("unsavedSaveAndGoBtn").addEventListener("click", async () => {
+      const fn = state.pendingUnsavedAction;
+      closeUnsaved();
+      const ok = await saveCurrentAttendance({ silentAfter: true });
+      if (ok && fn) fn();
+    });
+  }
+
+  // Master Yedek (.xlsx) Butonları
+  if ($("exportMasterBackupBtn1")) $("exportMasterBackupBtn1").addEventListener("click", exportMasterBackupExcel);
+  if ($("exportMasterBackupBtn2")) $("exportMasterBackupBtn2").addEventListener("click", exportMasterBackupExcel);
 }
 
 boot();
